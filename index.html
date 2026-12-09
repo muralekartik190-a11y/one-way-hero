@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY HERO</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>⚔ ONE WAY HERO</h1>
+
+        <div class="hud">
+            <span>❤️ Health: <b id="health">3</b></span>
+            <span>🪙 Coins: <b id="score">0</b></span>
+            <span id="status">LEVEL 1</span>
+        </div>
+
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+        <div class="controls">
+            <p>← → Move | SPACE Jump | E Switch (Level 2) | R Restart | P Pause | 2 Level 2 after Level 1</p>
+            <button onclick="restartGame()">Restart Game</button>
+            <div class="touch-controls" aria-label="Touch controls">
+                <button data-key="ArrowLeft" aria-label="Move left">◀</button>
+                <button data-key="Space" aria-label="Jump">JUMP</button>
+                <button data-key="ArrowRight" aria-label="Move right">▶</button>
+                <button data-key="KeyE" aria-label="Activate switch">E</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

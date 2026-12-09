@@ -1,0 +1,525 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let score = 0;
+let health = 3;
+let paused = false;
+let gameOver = false;
+let won = false;
+let tutorialStep = 0;
+let hasMoved = false;
+let hasJumped = false;
+let tutorialMessage = "Move left or right with ← → or A / D.";
+let level = 1;
+let level2Unlocked = false;
+let switchEnergy = 3;
+let levelTime = 120;
+let lastTimerTick = Date.now();
+let temporaryPlatforms = [];
+let switchMessage = "";
+let switchMessageUntil = 0;
+
+const levelOnePlatforms = platforms;
+const levelTwoPlatforms = [
+    {x: 0, y: 500, width: 190, height: 40},
+    {x: 260, y: 500, width: 160, height: 40},
+    {x: 500, y: 500, width: 150, height: 40},
+    {x: 760, y: 500, width: 200, height: 40},
+    {x: 120, y: 410, width: 100, height: 15},
+    {x: 330, y: 370, width: 100, height: 15},
+    {x: 570, y: 400, width: 100, height: 15},
+    {x: 790, y: 350, width: 100, height: 15}
+];
+const switches = [{x: 150, y: 470}, {x: 450, y: 470}, {x: 700, y: 470}];
+let activePlatforms = levelOnePlatforms;
+
+// HERO
+const player = {
+    x: 60,
+    y: 420,
+    width: 30,
+    height: 40,
+    speed: 5,
+    velocityY: 0,
+    jumping: false,
+    grounded: false
+};
+
+// ONE WAY PLATFORMS
+const platforms = [
+    {x: 0, y: 500, width: 250, height: 40},
+    {x: 160, y: 410, width: 110, height: 15},
+    {x: 350, y: 500, width: 250, height: 40},
+    {x: 350, y: 350, width: 120, height: 15},
+    {x: 520, y: 400, width: 110, height: 15},
+    {x: 700, y: 500, width: 260, height: 40},
+    {x: 700, y: 330, width: 120, height: 15},
+    {x: 820, y: 420, width: 100, height: 15}
+];
+
+// COINS
+let coins = [
+    {x: 200, y: 370, collected: false},
+    {x: 390, y: 310, collected: false},
+    {x: 560, y: 360, collected: false},
+    {x: 750, y: 290, collected: false},
+    {x: 860, y: 380, collected: false}
+];
+
+// KEYBOARD CONTROLS
+document.addEventListener("keydown", function(e) {
+    keys[e.code] = true;
+
+    if (["ArrowUp", "ArrowDown", "ArrowLeft",
+         "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        if (player.grounded && !paused && !gameOver && !won) {
+            player.velocityY = -13;
+            player.grounded = false;
+            if (tutorialStep === 1) {
+                hasJumped = true;
+                tutorialStep = 2;
+                tutorialMessage = "Land on a platform. You can pass up through it and land from above.";
+            }
+        }
+    }
+
+    if (e.code === "KeyP" || e.code === "Escape") {
+        if (!gameOver && !won) paused = !paused;
+    }
+
+    if (e.code === "KeyR") restartGame();
+    if (e.code === "KeyG" && level === 2 && gameOver) restartGame();
+    if (e.code === "KeyE" && level === 2 && !paused && !gameOver && !won) activateSwitch();
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.code] = false;
+});
+
+document.querySelectorAll("[data-key]").forEach(button => {
+    const code = button.dataset.key;
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        keys[code] = true;
+        if (code === "Space" && player.grounded && !paused && !gameOver && !won) {
+            player.velocityY = -13;
+            player.grounded = false;
+        }
+        if (code === "KeyE") activateSwitch();
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(type => button.addEventListener(type, () => keys[code] = false));
+});
+
+// RESTART GAME
+function restartGame() {
+    level = 1;
+    level2Unlocked = false;
+    activePlatforms = levelOnePlatforms;
+    temporaryPlatforms = [];
+    switchEnergy = 3;
+    levelTime = 120;
+    lastTimerTick = Date.now();
+    resetPlayer();
+    score = 0;
+    health = 3;
+    coins = initialCoins.map(coin => ({...coin, collected: false}));
+    paused = false;
+    gameOver = false;
+    won = false;
+    tutorialStep = 0;
+    hasMoved = false;
+    hasJumped = false;
+    tutorialMessage = "Move left or right with ← → or A / D.";
+    updateHUD();
+}
+
+function resetPlayer() {
+    player.x = 60;
+    player.y = 420;
+    player.velocityY = 0;
+    player.grounded = false;
+
+}
+
+const initialCoins = coins.map(coin => ({...coin}));
+
+function startLevelTwo() {
+    level = 2;
+    level2Unlocked = true;
+    won = false;
+    gameOver = false;
+    activePlatforms = levelTwoPlatforms;
+    temporaryPlatforms = [];
+    switchEnergy = 3;
+    levelTime = 120;
+    lastTimerTick = Date.now();
+    coins = [];
+    resetPlayer();
+    updateHUD();
+}
+
+function restartLevel() {
+    if (level === 2) startLevelTwo();
+    else restartGame();
+}
+
+function activateSwitch() {
+    const sw = switches.find(item => Math.abs((player.x + player.width / 2) - item.x) < 65 && Math.abs((player.y + player.height) - 500) < 55);
+    if (!sw || switchEnergy <= 0) return;
+    switchEnergy--;
+    temporaryPlatforms.push({x: Math.min(sw.x + 45, 840), y: 390 - (switches.indexOf(sw) % 2) * 35, width: 105, height: 15, expiresAt: Date.now() + 8000});
+    switchMessage = switchEnergy ? "Switch activated! Platform lasts 8 seconds." : "Switch energy exhausted!";
+    switchMessageUntil = Date.now() + 2200;
+    if (switchEnergy === 0 && !won) gameOver = true;
+    updateHUD();
+}
+
+// UPDATE PLAYER
+function update() {
+    const now = Date.now();
+    temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
+    if (level === 2 && now - lastTimerTick >= 1000) {
+        const elapsed = Math.floor((now - lastTimerTick) / 1000);
+        levelTime = Math.max(0, levelTime - elapsed);
+        lastTimerTick += elapsed * 1000;
+        if (levelTime === 0) gameOver = true;
+    }
+
+    if (keys["ArrowRight"] || keys["KeyD"] || keys["ArrowLeft"] || keys["KeyA"]) {
+        hasMoved = true;
+        if (tutorialStep === 0) {
+            tutorialStep = 1;
+            tutorialMessage = "Great! Press Space, ↑, or W to jump.";
+        }
+    }
+
+    if (keys["ArrowRight"] || keys["KeyD"]) {
+        player.x += player.speed;
+    }
+
+    if (keys["ArrowLeft"] || keys["KeyA"]) {
+        player.x -= player.speed;
+    }
+
+    // Gravity
+    const previousBottom = player.y + player.height;
+
+    player.velocityY += 0.6;
+    if (player.velocityY > 14) player.velocityY = 14;
+
+    player.y += player.velocityY;
+
+    player.grounded = false;
+
+    // ONE WAY PLATFORM COLLISION
+    [...activePlatforms, ...temporaryPlatforms].forEach(platform => {
+
+        const currentBottom = player.y + player.height;
+
+        if (
+            previousBottom <= platform.y &&
+            currentBottom >= platform.y &&
+            player.velocityY >= 0 &&
+            player.x + player.width > platform.x &&
+            player.x < platform.x + platform.width
+        ) {
+            player.y = platform.y - player.height;
+            player.velocityY = 0;
+            player.grounded = true;
+            if (tutorialStep === 2) {
+                tutorialStep = 3;
+                tutorialMessage = "Nice landing! Reach the exit on the far right.";
+            }
+        }
+    });
+
+    // Screen boundaries
+    if (player.x < 0) player.x = 0;
+    if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+    }
+
+    // Falling into a gap
+    if (player.y > canvas.height) {
+        health--;
+        respawn();
+    }
+
+    // Collect coins
+    coins.forEach(coin => {
+        if (
+            !coin.collected &&
+            player.x < coin.x + 20 &&
+            player.x + player.width > coin.x - 10 &&
+            player.y < coin.y + 20 &&
+            player.y + player.height > coin.y - 10
+        ) {
+            coin.collected = true;
+            score += 10;
+        }
+    });
+
+    // Win condition
+    if (player.x > 900 && player.y + player.height >= 500) {
+        won = true;
+        if (level === 1) level2Unlocked = true;
+    }
+
+    // Lose condition
+    if (health <= 0) {
+        gameOver = true;
+    }
+
+    updateHUD();
+}
+
+// RESPAWN
+function respawn() {
+    player.x = 60;
+    player.y = 420;
+    player.velocityY = 0;
+    player.grounded = false;
+}
+
+// BACKGROUND
+function drawBackground() {
+    ctx.fillStyle = "#87CEEB";
+    ctx.fillRect(0, 0, 960, 540);
+
+    // Sun
+    ctx.fillStyle = "#FFD700";
+    ctx.beginPath();
+    ctx.arc(830, 80, 40, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mountains
+    ctx.fillStyle = "#648C78";
+
+    ctx.beginPath();
+    ctx.moveTo(0, 400);
+    ctx.lineTo(180, 150);
+    ctx.lineTo(360, 400);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(350, 400);
+    ctx.lineTo(570, 190);
+    ctx.lineTo(780, 400);
+    ctx.fill();
+
+    // Clouds
+    ctx.fillStyle = "white";
+
+    [100, 400, 650].forEach(x => {
+        ctx.beginPath();
+        ctx.arc(x, 100, 22, 0, Math.PI * 2);
+        ctx.arc(x + 25, 90, 25, 0, Math.PI * 2);
+        ctx.arc(x + 50, 100, 22, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+// DRAW PLATFORMS
+function drawPlatforms() {
+    [...activePlatforms, ...temporaryPlatforms].forEach(platform => {
+
+        ctx.fillStyle = temporaryPlatforms.includes(platform) ? "#8B5CF6" : "#8B4513";
+        ctx.fillRect(
+            platform.x,
+            platform.y,
+            platform.width,
+            platform.height
+        );
+        if (temporaryPlatforms.includes(platform)) {
+            ctx.fillStyle = "white";
+            ctx.font = "12px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(Math.max(0, Math.ceil((platform.expiresAt - Date.now()) / 1000)) + "s", platform.x + platform.width / 2, platform.y - 5);
+        }
+
+        ctx.fillStyle = "#32CD32";
+        ctx.fillRect(
+            platform.x,
+            platform.y,
+            platform.width,
+            8
+        );
+    });
+}
+
+// DRAW HERO
+function drawPlayer() {
+
+    // Body
+    ctx.fillStyle = "#2255DD";
+    ctx.fillRect(
+        player.x,
+        player.y + 10,
+        player.width,
+        30
+    );
+
+    // Head
+    ctx.fillStyle = "#FFD09B";
+    ctx.fillRect(
+        player.x + 4,
+        player.y,
+        23,
+        20
+    );
+
+    // Eye
+    ctx.fillStyle = "black";
+    ctx.fillRect(
+        player.x + 19,
+        player.y + 6,
+        4,
+        4
+    );
+
+    // Legs
+    ctx.fillStyle = "#222222";
+    ctx.fillRect(player.x + 3, player.y + 36, 10, 4);
+    ctx.fillRect(player.x + 19, player.y + 36, 10, 4);
+}
+
+// DRAW COINS
+function drawCoins() {
+    coins.forEach(coin => {
+
+        if (!coin.collected) {
+
+            ctx.fillStyle = "#FFD700";
+
+            ctx.beginPath();
+            ctx.arc(coin.x, coin.y, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#B8860B";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+    });
+}
+
+// FINISH FLAG
+function drawFinish() {
+    ctx.fillStyle = "#333333";
+    ctx.fillRect(920, 390, 6, 110);
+
+    ctx.fillStyle = "#FF3333";
+    ctx.beginPath();
+    ctx.moveTo(926, 390);
+    ctx.lineTo(960, 405);
+    ctx.lineTo(926, 420);
+    ctx.fill();
+}
+
+// DRAW GAME
+function draw() {
+
+    drawBackground();
+    drawPlatforms();
+    drawCoins();
+    drawFinish();
+    drawPlayer();
+    if (level === 2) {
+        switches.forEach(sw => {
+            ctx.fillStyle = "#FF8C00";
+            ctx.fillRect(sw.x - 12, 478, 24, 22);
+            ctx.fillStyle = "white";
+            ctx.font = "12px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("E", sw.x, 474);
+        });
+        ctx.fillStyle = "#102030";
+        ctx.fillRect(10, 68, 300, 30);
+        ctx.fillStyle = "white";
+        ctx.font = "16px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText("Energy: " + switchEnergy + "   Time: " + levelTime + "s", 20, 89);
+    }
+    if (Date.now() < switchMessageUntil) {
+        ctx.fillStyle = "white"; ctx.textAlign = "center"; ctx.font = "18px Arial";
+        ctx.fillText(switchMessage, 480, 82);
+    }
+
+    if (!won && !gameOver) {
+        ctx.fillStyle = "rgba(16, 24, 39, 0.82)";
+        ctx.fillRect(180, 18, 600, 42);
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.font = "18px Arial";
+        ctx.fillText(tutorialMessage, 480, 45);
+    }
+
+    if (paused || gameOver || won) {
+
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillRect(0, 0, 960, 540);
+
+        ctx.textAlign = "center";
+        ctx.font = "bold 45px Arial";
+
+        if (paused) {
+            ctx.fillStyle = "white";
+            ctx.fillText("GAME PAUSED", 480, 250);
+        }
+
+        if (gameOver) {
+            ctx.fillStyle = "#FF4444";
+            ctx.fillText("GAME OVER!", 480, 250);
+        }
+
+        if (won) {
+            ctx.fillStyle = "#FFD700";
+            ctx.fillText("LEVEL COMPLETED!", 480, 250);
+        }
+
+        ctx.font = "22px Arial";
+        ctx.fillStyle = "white";
+        ctx.fillText("Press R to Restart", 480, 310);
+        if (won && level === 1 && level2Unlocked) {
+            ctx.fillText("Press 2 to play Level 2", 480, 345);
+        }
+        if (gameOver && level === 2) {
+            ctx.fillText("Press R to restart Level 2 or G for whole game", 480, 345);
+        }
+    }
+}
+
+// UPDATE HUD
+function updateHUD() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("health").textContent = health;
+
+    document.getElementById("status").textContent =
+        won ? "LEVEL COMPLETED" :
+        gameOver ? "GAME OVER" : "LEVEL " + level;
+}
+
+document.addEventListener("keydown", e => {
+    if (e.code === "Digit2" && level2Unlocked && level === 1 && won) startLevelTwo();
+    if (e.code === "KeyG" && gameOver && level === 2) restartGame();
+});
+
+// MAIN GAME LOOP
+function gameLoop() {
+
+    if (!paused && !gameOver && !won) {
+        update();
+    }
+
+    draw();
+
+    requestAnimationFrame(gameLoop);
+}
+
+updateHUD();
+gameLoop();
