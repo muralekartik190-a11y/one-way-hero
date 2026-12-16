@@ -14,7 +14,7 @@ let hasMoved = false;
 let hasJumped = false;
 let tutorialMessage = "Move left or right with ← → or A / D.";
 let level = 1;
-let level2Unlocked = false;
+let level2Unlocked = localStorage.getItem("oneWayHeroLevel2Unlocked") === "true";
 let switchEnergy = 3;
 let levelTime = 120;
 let lastTimerTick = Date.now();
@@ -119,7 +119,6 @@ document.querySelectorAll("[data-key]").forEach(button => {
 // RESTART GAME
 function restartGame() {
     level = 1;
-    level2Unlocked = false;
     activePlatforms = levelOnePlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
@@ -170,8 +169,8 @@ function tryBufferedJump() {
 const initialCoins = coins.map(coin => ({...coin}));
 
 function startLevelTwo() {
+    if (!level2Unlocked) return;
     level = 2;
-    level2Unlocked = true;
     won = false;
     gameOver = false;
     activePlatforms = levelTwoPlatforms;
@@ -295,7 +294,10 @@ function update(delta = 1) {
     // Win condition
     if (player.x > 900 && player.y + player.height >= 500) {
         won = true;
-        if (level === 1) level2Unlocked = true;
+        if (level === 1 && !level2Unlocked) {
+            level2Unlocked = true;
+            localStorage.setItem("oneWayHeroLevel2Unlocked", "true");
+        }
     }
 
     // Lose condition
@@ -546,6 +548,7 @@ function updateHUD() {
     document.getElementById("score").textContent = score;
     document.getElementById("bestScore").textContent = bestScore;
     document.getElementById("health").textContent = health;
+    document.getElementById("levelTwoButton").disabled = !level2Unlocked;
 
     document.getElementById("status").textContent =
         won ? "LEVEL COMPLETED" :

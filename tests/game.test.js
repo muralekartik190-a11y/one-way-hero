@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-function loadGame() {
+function loadGame(savedValues = new Map()) {
     const listeners = {};
     const elements = {
         gameCanvas: {
@@ -17,9 +17,9 @@ function loadGame() {
         health: {textContent: ""},
         score: {textContent: ""},
         bestScore: {textContent: ""},
-        status: {textContent: ""}
+        status: {textContent: ""},
+        levelTwoButton: {disabled: true}
     };
-    const savedValues = new Map();
     const context = vm.createContext({
         Date,
         document: {
@@ -78,6 +78,7 @@ test("using all switch energy does not end the level", () => {
     const {context} = loadGame();
 
     vm.runInContext(`
+        level2Unlocked = true;
         startLevelTwo();
         player.x = 120;
         player.y = 420;
@@ -94,7 +95,7 @@ test("using all switch energy does not end the level", () => {
 test("R restarts Level 2 instead of returning to Level 1", () => {
     const {context, listeners} = loadGame();
 
-    vm.runInContext("startLevelTwo(); player.x = 300; switchEnergy = 1;", context);
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); player.x = 300; switchEnergy = 1;", context);
     listeners.keydown[0]({code: "KeyR", preventDefault() {}});
 
     assert.equal(vm.runInContext("level", context), 2);
@@ -169,4 +170,16 @@ test("best score persists and updates the HUD", () => {
 
     assert.equal(savedValues.get("oneWayHeroBestScore"), "30");
     assert.equal(elements.bestScore.textContent, 30);
+});
+
+test("Level 2 unlock persists and enables its selection button", () => {
+    const {context, savedValues, elements} = loadGame();
+
+    vm.runInContext("player.x = 905; player.y = 460; update()", context);
+
+    assert.equal(savedValues.get("oneWayHeroLevel2Unlocked"), "true");
+    assert.equal(elements.levelTwoButton.disabled, false);
+
+    const reloaded = loadGame(savedValues);
+    assert.equal(vm.runInContext("level2Unlocked", reloaded.context), true);
 });
