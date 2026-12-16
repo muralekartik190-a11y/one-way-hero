@@ -74,21 +74,34 @@ canvas:focus-visible {
 .touch-controls {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 12px;
 }
 
 .touch-controls button {
     min-width: 58px;
+    min-height: 48px;
     touch-action: none;
 }
 
 @media(max-width: 600px) {
+    .game-container {
+        width: calc(100% - 16px);
+        margin: 12px auto;
+    }
+
     .hud {
+        flex-wrap: wrap;
+        gap: 8px;
         font-size: 12px;
     }
 
     h1 {
         font-size: 24px;
+    }
+
+    .controls {
+        padding: 12px 8px;
     }
 }

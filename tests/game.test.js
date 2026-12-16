@@ -4,6 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
 
 function loadGame(savedValues = new Map()) {
     const listeners = {};
@@ -214,4 +215,9 @@ test("pause control toggles pause state and updates its label", () => {
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), false);
     assert.equal(elements.pauseButton.textContent, "Pause");
+});
+
+test("mobile touch targets stay large and responsive HUD can wrap", () => {
+    assert.match(css, /\.touch-controls button\s*\{[^}]*min-height:\s*48px/s);
+    assert.match(css, /\.hud\s*\{[^}]*flex-wrap:\s*wrap/s);
 });
