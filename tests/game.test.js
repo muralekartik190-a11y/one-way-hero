@@ -172,6 +172,17 @@ test("Digit 2 starts the unlocked Level 2 after winning Level 1", () => {
     assert.equal(vm.runInContext("won", context), false);
 });
 
+test("restarting a paused Level 2 resumes play and clears held keys", () => {
+    const {context, listeners} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); paused = true; keys.KeyD = true", context);
+    listeners.keydown[0]({code: "KeyR", preventDefault() {}});
+
+    assert.equal(vm.runInContext("paused", context), false);
+    assert.equal(vm.runInContext("keys.KeyD", context), undefined);
+    assert.equal(vm.runInContext("level", context), 2);
+});
+
 test("horizontal movement scales with elapsed frame time", () => {
     const {context} = loadGame();
 

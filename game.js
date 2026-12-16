@@ -134,6 +134,7 @@ document.querySelectorAll("[data-key]").forEach(button => {
 
 // RESTART GAME
 function restartGame() {
+    keys = {};
     level = 1;
     activePlatforms = levelOnePlatforms;
     temporaryPlatforms = [];
@@ -148,6 +149,7 @@ function restartGame() {
     health = 3;
     coins = initialCoins.map(coin => ({...coin, collected: false}));
     paused = false;
+    pauseStartedAt = 0;
     gameOver = false;
     won = false;
     tutorialStep = 0;
@@ -191,9 +193,12 @@ const initialCoins = coins.map(coin => ({...coin}));
 
 function startLevelTwo() {
     if (!level2Unlocked) return;
+    keys = {};
     level = 2;
     won = false;
     gameOver = false;
+    paused = false;
+    pauseStartedAt = 0;
     activePlatforms = levelTwoPlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
