@@ -28,6 +28,11 @@ function loadGame() {
             },
             querySelectorAll: () => []
         },
+        window: {
+            addEventListener: (type, listener) => {
+                listeners[`window:${type}`] = listener;
+            }
+        },
         requestAnimationFrame: () => {}
     });
 
@@ -118,4 +123,18 @@ test("jump pressed shortly before landing is buffered", () => {
     assert.equal(vm.runInContext("player.grounded", context), false);
     assert.equal(vm.runInContext("player.velocityY", context), -13);
     assert.equal(vm.runInContext("jumpBufferTime", context), 0);
+});
+
+test("repeated pause key presses do not undo the pause state", () => {
+    const {context, listeners} = loadGame();
+    const event = {code: "KeyP", preventDefault() {}};
+
+    listeners.keydown[0](event);
+    listeners.keydown[0]({...event, repeat: true});
+
+    assert.equal(vm.runInContext("paused", context), true);
+
+    vm.runInContext("keys.KeyD = true", context);
+    listeners["window:blur"]();
+    assert.equal(vm.runInContext("keys.KeyD", context), undefined);
 });

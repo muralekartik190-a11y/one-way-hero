@@ -79,6 +79,7 @@ document.addEventListener("keydown", function(e) {
          "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
     }
+    if (e.repeat) return;
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
         requestJump();
@@ -95,6 +96,10 @@ document.addEventListener("keydown", function(e) {
 
 document.addEventListener("keyup", function(e) {
     keys[e.code] = false;
+});
+
+window.addEventListener("blur", () => {
+    keys = {};
 });
 
 document.querySelectorAll("[data-key]").forEach(button => {
