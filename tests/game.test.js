@@ -5,6 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
 
 function loadGame(savedValues = new Map()) {
     const listeners = {};
@@ -293,6 +294,12 @@ test("Level 2 timer and temporary platforms stop aging while paused", () => {
 test("mobile touch targets stay large and responsive HUD can wrap", () => {
     assert.match(css, /\.touch-controls button\s*\{[^}]*min-height:\s*48px/s);
     assert.match(css, /\.hud\s*\{[^}]*flex-wrap:\s*wrap/s);
+});
+
+test("README documents startup, controls, persistence, and tests", () => {
+    assert.match(readme, /Open `index\.html`/);
+    assert.match(readme, /Best score and the Level 2 unlock/);
+    assert.match(readme, /node --test/);
 });
 
 test("player can jump briefly after stepping off a platform", () => {
