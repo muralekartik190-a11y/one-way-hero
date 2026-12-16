@@ -8,6 +8,7 @@ const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
 
 function loadGame(savedValues = new Map()) {
     const listeners = {};
+    let now = 1000000;
     const elements = {
         gameCanvas: {
             width: 960,
@@ -25,7 +26,7 @@ function loadGame(savedValues = new Map()) {
         pauseButton: {textContent: ""}
     };
     const context = vm.createContext({
-        Date,
+        Date: {now: () => now},
         document: {
             getElementById: id => elements[id],
             addEventListener: (type, listener) => {
@@ -48,7 +49,13 @@ function loadGame(savedValues = new Map()) {
     });
 
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), context);
-    return {context, listeners, savedValues, elements};
+    return {
+        context,
+        listeners,
+        savedValues,
+        elements,
+        advanceTime: milliseconds => { now += milliseconds; }
+    };
 }
 
 test("game initializes and renders its first frame", () => {
@@ -215,6 +222,24 @@ test("pause control toggles pause state and updates its label", () => {
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), false);
     assert.equal(elements.pauseButton.textContent, "Pause");
+});
+
+test("Level 2 timer and temporary platforms stop aging while paused", () => {
+    const {context, advanceTime} = loadGame();
+
+    vm.runInContext(`
+        level2Unlocked = true;
+        startLevelTwo();
+        player.x = 120;
+        player.y = 420;
+        activateSwitch();
+        togglePause();
+    `, context);
+    advanceTime(5000);
+    vm.runInContext("togglePause(); update()", context);
+
+    assert.equal(vm.runInContext("levelTime", context), 120);
+    assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
 });
 
 test("mobile touch targets stay large and responsive HUD can wrap", () => {

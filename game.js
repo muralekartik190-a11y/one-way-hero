@@ -36,6 +36,7 @@ let switchMessageUntil = 0;
 let lastFrameTime = null;
 let jumpBufferTime = 0;
 let coyoteTime = 0;
+let pauseStartedAt = 0;
 let checkpoint = {x: 60, y: 420};
 let checkpointReached = false;
 
@@ -206,7 +207,17 @@ function restartLevel() {
 
 function togglePause() {
     if (gameOver || won) return;
-    paused = !paused;
+    const now = Date.now();
+    if (paused) {
+        const pauseDuration = now - pauseStartedAt;
+        lastTimerTick += pauseDuration;
+        temporaryPlatforms.forEach(platform => platform.expiresAt += pauseDuration);
+        pauseStartedAt = 0;
+        paused = false;
+    } else {
+        pauseStartedAt = now;
+        paused = true;
+    }
     updateHUD();
 }
 
