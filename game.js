@@ -605,17 +605,22 @@ function draw() {
 
         if (won) {
             ctx.fillStyle = "#FFD700";
-            ctx.fillText("LEVEL COMPLETED!", 480, 250);
+            ctx.fillText(level === 1 ? "LEVEL 1 COMPLETE!" : "LEVEL 2 COMPLETE!", 480, 250);
         }
 
-        ctx.font = "22px Arial";
+        ctx.font = "20px Arial";
         ctx.fillStyle = "white";
-        ctx.fillText("Press R to Restart", 480, 310);
+        if (won) {
+            ctx.fillText("Coins collected: " + score, 480, 285);
+            if (level === 1 && level2Unlocked) ctx.fillText("Level 2 is unlocked!", 480, 315);
+        }
+        ctx.font = "22px Arial";
+        ctx.fillText("Press R to Restart", 480, 350);
         if (won && level === 1 && level2Unlocked) {
-            ctx.fillText("Press 2 to play Level 2", 480, 345);
+            ctx.fillText("Press 2 to play Level 2", 480, 385);
         }
         if (gameOver && level === 2) {
-            ctx.fillText("Press R to restart Level 2 or G for whole game", 480, 345);
+            ctx.fillText("Press R to restart Level 2 or G for whole game", 480, 385);
         }
     }
 }

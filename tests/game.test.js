@@ -10,13 +10,16 @@ const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
 function loadGame(savedValues = new Map()) {
     const listeners = {};
     let now = 1000000;
+    const drawnText = [];
     const elements = {
         gameCanvas: {
             width: 960,
             height: 540,
             style: {},
             getContext: () => new Proxy({}, {
-                get: (target, property) => target[property] || (() => {})
+                get: (target, property) => target[property] || ((...args) => {
+                    if (property === "fillText") drawnText.push(args[0]);
+                })
             })
         },
         health: {textContent: ""},
@@ -82,6 +85,7 @@ function loadGame(savedValues = new Map()) {
         savedValues,
         elements,
         audioStats,
+        drawnText,
         advanceTime: milliseconds => { now += milliseconds; }
     };
 }
@@ -315,6 +319,16 @@ test("sound effects can be enabled and muted persistently", () => {
     vm.runInContext("toggleSound(); playSound(440, 0.1)", context);
     assert.equal(elements.soundButton.textContent, "Sound: Off");
     assert.equal(audioStats.played, 1);
+});
+
+test("win screen summarizes the score and newly unlocked level", () => {
+    const {context, drawnText} = loadGame();
+
+    vm.runInContext("won = true; level2Unlocked = true; score = 30; draw()", context);
+
+    assert.ok(drawnText.includes("LEVEL 1 COMPLETE!"));
+    assert.ok(drawnText.includes("Coins collected: 30"));
+    assert.ok(drawnText.includes("Level 2 is unlocked!"));
 });
 
 test("Level 2 timer and switch energy are exposed in the HUD", () => {
