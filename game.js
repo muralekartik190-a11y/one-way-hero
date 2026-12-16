@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 
 let keys = {};
 let score = 0;
+let bestScore = Number(localStorage.getItem("oneWayHeroBestScore") || 0);
 let health = 3;
 let paused = false;
 let gameOver = false;
@@ -538,7 +539,12 @@ function draw() {
 
 // UPDATE HUD
 function updateHUD() {
+    if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("oneWayHeroBestScore", String(bestScore));
+    }
     document.getElementById("score").textContent = score;
+    document.getElementById("bestScore").textContent = bestScore;
     document.getElementById("health").textContent = health;
 
     document.getElementById("status").textContent =

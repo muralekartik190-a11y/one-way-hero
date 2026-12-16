@@ -16,8 +16,10 @@ function loadGame() {
         },
         health: {textContent: ""},
         score: {textContent: ""},
+        bestScore: {textContent: ""},
         status: {textContent: ""}
     };
+    const savedValues = new Map();
     const context = vm.createContext({
         Date,
         document: {
@@ -33,11 +35,15 @@ function loadGame() {
                 listeners[`window:${type}`] = listener;
             }
         },
+        localStorage: {
+            getItem: key => savedValues.get(key) || null,
+            setItem: (key, value) => savedValues.set(key, value)
+        },
         requestAnimationFrame: () => {}
     });
 
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), context);
-    return {context, listeners};
+    return {context, listeners, savedValues, elements};
 }
 
 test("game initializes and renders its first frame", () => {
@@ -154,4 +160,13 @@ test("reaching the Level 1 checkpoint changes the respawn location", () => {
     assert.equal(vm.runInContext("checkpointReached", context), true);
     assert.equal(vm.runInContext("player.x", context), 365);
     assert.equal(vm.runInContext("player.y", context), 460);
+});
+
+test("best score persists and updates the HUD", () => {
+    const {context, savedValues, elements} = loadGame();
+
+    vm.runInContext("score = 30; updateHUD()", context);
+
+    assert.equal(savedValues.get("oneWayHeroBestScore"), "30");
+    assert.equal(elements.bestScore.textContent, 30);
 });
