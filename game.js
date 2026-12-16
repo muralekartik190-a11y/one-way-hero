@@ -21,7 +21,6 @@ let temporaryPlatforms = [];
 let switchMessage = "";
 let switchMessageUntil = 0;
 
-const levelOnePlatforms = platforms;
 const levelTwoPlatforms = [
     {x: 0, y: 500, width: 190, height: 40},
     {x: 260, y: 500, width: 160, height: 40},
@@ -33,7 +32,6 @@ const levelTwoPlatforms = [
     {x: 790, y: 350, width: 100, height: 15}
 ];
 const switches = [{x: 150, y: 470}, {x: 450, y: 470}, {x: 700, y: 470}];
-let activePlatforms = levelOnePlatforms;
 
 // HERO
 const player = {
@@ -58,6 +56,9 @@ const platforms = [
     {x: 700, y: 330, width: 120, height: 15},
     {x: 820, y: 420, width: 100, height: 15}
 ];
+
+const levelOnePlatforms = platforms;
+let activePlatforms = levelOnePlatforms;
 
 // COINS
 let coins = [
