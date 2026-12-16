@@ -110,6 +110,7 @@ document.addEventListener("keydown", function(e) {
     if (e.code === "KeyR") restartLevel();
     if (e.code === "KeyG" && level === 2 && gameOver) restartGame();
     if (e.code === "KeyE" && level === 2 && !paused && !gameOver && !won) activateSwitch();
+    if (e.code === "Digit2" && level2Unlocked && level === 1 && won) startLevelTwo();
 });
 
 document.addEventListener("keyup", function(e) {
@@ -636,11 +637,6 @@ function updateHUD() {
         won ? "LEVEL COMPLETED" :
         gameOver ? "GAME OVER" : "LEVEL " + level;
 }
-
-document.addEventListener("keydown", e => {
-    if (e.code === "Digit2" && level2Unlocked && level === 1 && won) startLevelTwo();
-    if (e.code === "KeyG" && gameOver && level === 2) restartGame();
-});
 
 // MAIN GAME LOOP
 function gameLoop(timestamp = 0) {

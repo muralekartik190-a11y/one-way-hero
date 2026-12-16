@@ -162,6 +162,16 @@ test("R restarts Level 2 instead of returning to Level 1", () => {
     assert.equal(vm.runInContext("gameOver", context), false);
 });
 
+test("Digit 2 starts the unlocked Level 2 after winning Level 1", () => {
+    const {context, listeners} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; won = true", context);
+    listeners.keydown[0]({code: "Digit2", preventDefault() {}});
+
+    assert.equal(vm.runInContext("level", context), 2);
+    assert.equal(vm.runInContext("won", context), false);
+});
+
 test("horizontal movement scales with elapsed frame time", () => {
     const {context} = loadGame();
 
