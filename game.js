@@ -21,6 +21,7 @@ let temporaryPlatforms = [];
 let switchMessage = "";
 let switchMessageUntil = 0;
 let lastFrameTime = null;
+let jumpBufferTime = 0;
 
 const levelTwoPlatforms = [
     {x: 0, y: 500, width: 190, height: 40},
@@ -80,15 +81,7 @@ document.addEventListener("keydown", function(e) {
     }
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-        if (player.grounded && !paused && !gameOver && !won) {
-            player.velocityY = -13;
-            player.grounded = false;
-            if (tutorialStep === 1) {
-                hasJumped = true;
-                tutorialStep = 2;
-                tutorialMessage = "Land on a platform. You can pass up through it and land from above.";
-            }
-        }
+        requestJump();
     }
 
     if (e.code === "KeyP" || e.code === "Escape") {
@@ -109,10 +102,7 @@ document.querySelectorAll("[data-key]").forEach(button => {
     button.addEventListener("pointerdown", event => {
         event.preventDefault();
         keys[code] = true;
-        if (code === "Space" && player.grounded && !paused && !gameOver && !won) {
-            player.velocityY = -13;
-            player.grounded = false;
-        }
+        if (code === "Space") requestJump();
         if (code === "KeyE") activateSwitch();
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(type => button.addEventListener(type, () => keys[code] = false));
@@ -147,6 +137,24 @@ function resetPlayer() {
     player.velocityY = 0;
     player.grounded = false;
 
+}
+
+function requestJump() {
+    if (paused || gameOver || won) return;
+    jumpBufferTime = 120;
+    tryBufferedJump();
+}
+
+function tryBufferedJump() {
+    if (jumpBufferTime <= 0 || !player.grounded || paused || gameOver || won) return;
+    player.velocityY = -13;
+    player.grounded = false;
+    jumpBufferTime = 0;
+    if (tutorialStep === 1) {
+        hasJumped = true;
+        tutorialStep = 2;
+        tutorialMessage = "Land on a platform. You can pass up through it and land from above.";
+    }
 }
 
 const initialCoins = coins.map(coin => ({...coin}));
@@ -184,6 +192,7 @@ function activateSwitch() {
 // UPDATE PLAYER
 function update(delta = 1) {
     const now = Date.now();
+    jumpBufferTime = Math.max(0, jumpBufferTime - delta * (1000 / 60));
     temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
     if (level === 2 && now - lastTimerTick >= 1000) {
         const elapsed = Math.floor((now - lastTimerTick) / 1000);
@@ -239,6 +248,7 @@ function update(delta = 1) {
             }
         }
     });
+    tryBufferedJump();
 
     // Screen boundaries
     if (player.x < 0) player.x = 0;

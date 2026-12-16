@@ -102,3 +102,20 @@ test("horizontal movement scales with elapsed frame time", () => {
 
     assert.equal(vm.runInContext("player.x", context), 62.5);
 });
+
+test("jump pressed shortly before landing is buffered", () => {
+    const {context, listeners} = loadGame();
+
+    vm.runInContext(`
+        player.x = 180;
+        player.y = 360;
+        player.velocityY = 12;
+        player.grounded = false;
+    `, context);
+    listeners.keydown[0]({code: "Space", preventDefault() {}});
+    vm.runInContext("update()", context);
+
+    assert.equal(vm.runInContext("player.grounded", context), false);
+    assert.equal(vm.runInContext("player.velocityY", context), -13);
+    assert.equal(vm.runInContext("jumpBufferTime", context), 0);
+});
