@@ -38,6 +38,7 @@ function loadGame(savedValues = new Map()) {
         pauseButton: {textContent: ""},
         soundButton: {textContent: "", setAttribute(name, value) { this[name] = value; }},
         tutorialAnnouncement: {textContent: ""},
+        switchAnnouncement: {textContent: ""},
         levelResources: {hidden: true, textContent: "", className: ""}
     };
     const audioStats = {played: 0};
@@ -164,6 +165,20 @@ test("each Level 2 switch can only be activated once", () => {
 
     assert.equal(vm.runInContext("switchEnergy", context), 2);
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
+});
+
+test("switch activation feedback is announced accessibly", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext(`
+        level2Unlocked = true;
+        startLevelTwo();
+        player.x = 120;
+        player.y = 420;
+        activateSwitch();
+    `, context);
+
+    assert.equal(elements.switchAnnouncement.textContent, "Switch activated! Platform lasts 8 seconds.");
 });
 
 test("switches cannot be activated outside active Level 2 play", () => {
