@@ -58,3 +58,20 @@ test("player passes upward through a one-way platform and lands from above", () 
     assert.equal(vm.runInContext("player.y", context), 370);
     assert.equal(vm.runInContext("player.velocityY", context), 0);
 });
+
+test("using all switch energy does not end the level", () => {
+    const context = loadGame();
+
+    vm.runInContext(`
+        startLevelTwo();
+        player.x = 120;
+        player.y = 420;
+        activateSwitch();
+        activateSwitch();
+        activateSwitch();
+    `, context);
+
+    assert.equal(vm.runInContext("switchEnergy", context), 0);
+    assert.equal(vm.runInContext("temporaryPlatforms.length", context), 3);
+    assert.equal(vm.runInContext("gameOver", context), false);
+});

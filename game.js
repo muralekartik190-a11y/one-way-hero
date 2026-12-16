@@ -175,9 +175,8 @@ function activateSwitch() {
     if (!sw || switchEnergy <= 0) return;
     switchEnergy--;
     temporaryPlatforms.push({x: Math.min(sw.x + 45, 840), y: 390 - (switches.indexOf(sw) % 2) * 35, width: 105, height: 15, expiresAt: Date.now() + 8000});
-    switchMessage = switchEnergy ? "Switch activated! Platform lasts 8 seconds." : "Switch energy exhausted!";
+    switchMessage = switchEnergy ? "Switch activated! Platform lasts 8 seconds." : "Switch energy depleted.";
     switchMessageUntil = Date.now() + 2200;
-    if (switchEnergy === 0 && !won) gameOver = true;
     updateHUD();
 }
 
