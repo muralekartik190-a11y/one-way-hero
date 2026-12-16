@@ -69,6 +69,7 @@ const player = {
     jumping: false,
     grounded: false
 };
+let standingPlatform = null;
 
 // ONE WAY PLATFORMS
 const platforms = [
@@ -190,6 +191,7 @@ function resetPlayer() {
     player.y = 420;
     player.velocityY = 0;
     player.grounded = false;
+    standingPlatform = null;
     jumpBufferTime = 0;
     coyoteTime = 0;
 
@@ -311,10 +313,14 @@ function update(delta = 1) {
         : Math.max(0, coyoteTime - delta * (1000 / 60));
     activePlatforms.forEach(platform => {
         if (!platform.movement) return;
+        const previousX = platform.x;
         platform.x += platform.movement.speed * platform.movement.direction * delta;
         if (platform.x < platform.movement.minX || platform.x > platform.movement.maxX) {
             platform.x = Math.max(platform.movement.minX, Math.min(platform.x, platform.movement.maxX));
             platform.movement.direction *= -1;
+        }
+        if (standingPlatform === platform && player.grounded) {
+            player.x += platform.x - previousX;
         }
     });
     temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
@@ -353,6 +359,7 @@ function update(delta = 1) {
     player.y += player.velocityY * delta;
 
     player.grounded = false;
+    standingPlatform = null;
 
     // ONE WAY PLATFORM COLLISION
     [...activePlatforms, ...temporaryPlatforms].forEach(platform => {
@@ -369,6 +376,7 @@ function update(delta = 1) {
             player.y = platform.y - player.height;
             player.velocityY = 0;
             player.grounded = true;
+            standingPlatform = platform;
             if (level === 1 && platform === levelOnePlatforms[2]) {
                 checkpoint = {x: 365, y: 460};
                 checkpointReached = true;
@@ -436,6 +444,7 @@ function respawn() {
     player.y = checkpoint.y;
     player.velocityY = 0;
     player.grounded = false;
+    standingPlatform = null;
 }
 
 // BACKGROUND

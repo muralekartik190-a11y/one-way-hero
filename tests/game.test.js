@@ -184,6 +184,24 @@ test("Level 2 moving platform moves and reverses within its track", () => {
     assert.equal(direction, -1);
 });
 
+test("player rides the Level 2 moving platform while standing on it", () => {
+    const {context} = loadGame();
+
+    vm.runInContext(`
+        level2Unlocked = true;
+        startLevelTwo();
+        const movingPlatform = levelTwoPlatforms[5];
+        player.x = movingPlatform.x + 10;
+        player.y = movingPlatform.y - player.height;
+        player.grounded = true;
+        standingPlatform = movingPlatform;
+        update();
+    `, context);
+
+    assert.ok(Math.abs(vm.runInContext("player.x", context) - 341.1) < 0.001);
+    assert.equal(vm.runInContext("player.grounded", context), true);
+});
+
 test("switch activation feedback is announced accessibly", () => {
     const {context, elements} = loadGame();
 
