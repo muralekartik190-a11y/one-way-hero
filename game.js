@@ -257,12 +257,13 @@ function playSound(frequency, duration) {
 }
 
 function activateSwitch() {
+    if (level !== 2 || paused || gameOver || won || switchEnergy <= 0) return;
     const switchIndex = switches.findIndex((item, index) =>
         !activatedSwitches.has(index) &&
         Math.abs((player.x + player.width / 2) - item.x) < 65 &&
         Math.abs((player.y + player.height) - 500) < 55
     );
-    if (switchIndex < 0 || switchEnergy <= 0) return;
+    if (switchIndex < 0) return;
     const sw = switches[switchIndex];
     switchEnergy--;
     activatedSwitches.add(switchIndex);

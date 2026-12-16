@@ -150,6 +150,17 @@ test("each Level 2 switch can only be activated once", () => {
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
 });
 
+test("switches cannot be activated outside active Level 2 play", () => {
+    const {context} = loadGame();
+
+    vm.runInContext("player.x = 120; player.y = 420; activateSwitch()", context);
+    assert.equal(vm.runInContext("switchEnergy", context), 3);
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); paused = true; activateSwitch()", context);
+    assert.equal(vm.runInContext("switchEnergy", context), 3);
+    assert.equal(vm.runInContext("temporaryPlatforms.length", context), 0);
+});
+
 test("R restarts Level 2 instead of returning to Level 1", () => {
     const {context, listeners} = loadGame();
 
