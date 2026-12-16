@@ -492,6 +492,16 @@ test("touch movement starts on pointer down and stops on release", () => {
     assert.equal(vm.runInContext("player.x", context), 55);
 });
 
+test("keyboard-activated touch buttons provide a single accessible action", () => {
+    const {context, touchButtons} = loadGame();
+
+    touchButtons[2].handlers.click({detail: 0});
+    assert.equal(vm.runInContext("player.x", context), 65);
+
+    touchButtons[2].handlers.click({detail: 1});
+    assert.equal(vm.runInContext("player.x", context), 65);
+});
+
 test("README documents startup, controls, persistence, and tests", () => {
     assert.match(readme, /Open `index\.html`/);
     assert.match(readme, /Best score and the Level 2 unlock/);

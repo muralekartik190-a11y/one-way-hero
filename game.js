@@ -132,6 +132,18 @@ document.querySelectorAll("[data-key]").forEach(button => {
         if (code === "KeyE") activateSwitch();
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(type => button.addEventListener(type, () => keys[code] = false));
+    button.addEventListener("click", event => {
+        if (event.detail !== 0 || paused || gameOver || won) return;
+        if (code === "Space") {
+            requestJump();
+        } else if (code === "KeyE") {
+            activateSwitch();
+        } else if (code === "ArrowLeft") {
+            player.x = Math.max(0, player.x - player.speed);
+        } else if (code === "ArrowRight") {
+            player.x = Math.min(GAME_WIDTH - player.width, player.x + player.speed);
+        }
+    });
 });
 
 // RESTART GAME
