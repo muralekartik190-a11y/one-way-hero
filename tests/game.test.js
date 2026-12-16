@@ -331,6 +331,16 @@ test("win screen summarizes the score and newly unlocked level", () => {
     assert.ok(drawnText.includes("Level 2 is unlocked!"));
 });
 
+test("lose state explains when health runs out", () => {
+    const {context, elements, drawnText} = loadGame();
+
+    vm.runInContext("health = 1; player.y = 541; update(); draw()", context);
+
+    assert.equal(vm.runInContext("gameOver", context), true);
+    assert.equal(elements.status.textContent, "GAME OVER: No health remains.");
+    assert.ok(drawnText.includes("No health remains."));
+});
+
 test("Level 2 timer and switch energy are exposed in the HUD", () => {
     const {context, elements} = loadGame();
 

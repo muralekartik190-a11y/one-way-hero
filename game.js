@@ -22,6 +22,7 @@ let audioContext = null;
 let health = 3;
 let paused = false;
 let gameOver = false;
+let lossReason = "";
 let won = false;
 let tutorialStep = 0;
 let hasMoved = false;
@@ -151,6 +152,7 @@ function restartGame() {
     paused = false;
     pauseStartedAt = 0;
     gameOver = false;
+    lossReason = "";
     won = false;
     tutorialStep = 0;
     hasMoved = false;
@@ -197,6 +199,7 @@ function startLevelTwo() {
     level = 2;
     won = false;
     gameOver = false;
+    lossReason = "";
     paused = false;
     pauseStartedAt = 0;
     activePlatforms = levelTwoPlatforms;
@@ -286,7 +289,10 @@ function update(delta = 1) {
         const elapsed = Math.floor((now - lastTimerTick) / 1000);
         levelTime = Math.max(0, levelTime - elapsed);
         lastTimerTick += elapsed * 1000;
-        if (levelTime === 0) gameOver = true;
+        if (levelTime === 0) {
+            gameOver = true;
+            lossReason = "Time ran out.";
+        }
     }
 
     if (keys["ArrowRight"] || keys["KeyD"] || keys["ArrowLeft"] || keys["KeyA"]) {
@@ -349,7 +355,7 @@ function update(delta = 1) {
     }
 
     // Falling into a gap
-    if (player.y > canvas.height) {
+    if (player.y > GAME_HEIGHT) {
         health--;
         respawn();
     }
@@ -381,6 +387,7 @@ function update(delta = 1) {
     // Lose condition
     if (health <= 0) {
         gameOver = true;
+        lossReason = "No health remains.";
     }
 
     updateHUD();
@@ -614,6 +621,7 @@ function draw() {
             ctx.fillText("Coins collected: " + score, 480, 285);
             if (level === 1 && level2Unlocked) ctx.fillText("Level 2 is unlocked!", 480, 315);
         }
+        if (gameOver && lossReason) ctx.fillText(lossReason, 480, 285);
         ctx.font = "22px Arial";
         ctx.fillText("Press R to Restart", 480, 350);
         if (won && level === 1 && level2Unlocked) {
@@ -646,7 +654,7 @@ function updateHUD() {
 
     document.getElementById("status").textContent =
         won ? "LEVEL COMPLETED" :
-        gameOver ? "GAME OVER" : "LEVEL " + level;
+        gameOver ? "GAME OVER: " + lossReason : "LEVEL " + level;
 }
 
 // MAIN GAME LOOP
