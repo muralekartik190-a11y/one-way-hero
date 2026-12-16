@@ -91,3 +91,14 @@ test("R restarts Level 2 instead of returning to Level 1", () => {
     assert.equal(vm.runInContext("switchEnergy", context), 3);
     assert.equal(vm.runInContext("gameOver", context), false);
 });
+
+test("horizontal movement scales with elapsed frame time", () => {
+    const {context} = loadGame();
+
+    vm.runInContext(`
+        keys.KeyD = true;
+        update(0.5);
+    `, context);
+
+    assert.equal(vm.runInContext("player.x", context), 62.5);
+});

@@ -20,6 +20,7 @@ let lastTimerTick = Date.now();
 let temporaryPlatforms = [];
 let switchMessage = "";
 let switchMessageUntil = 0;
+let lastFrameTime = null;
 
 const levelTwoPlatforms = [
     {x: 0, y: 500, width: 190, height: 40},
@@ -181,7 +182,7 @@ function activateSwitch() {
 }
 
 // UPDATE PLAYER
-function update() {
+function update(delta = 1) {
     const now = Date.now();
     temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
     if (level === 2 && now - lastTimerTick >= 1000) {
@@ -200,20 +201,20 @@ function update() {
     }
 
     if (keys["ArrowRight"] || keys["KeyD"]) {
-        player.x += player.speed;
+        player.x += player.speed * delta;
     }
 
     if (keys["ArrowLeft"] || keys["KeyA"]) {
-        player.x -= player.speed;
+        player.x -= player.speed * delta;
     }
 
     // Gravity
     const previousBottom = player.y + player.height;
 
-    player.velocityY += 0.6;
+    player.velocityY += 0.6 * delta;
     if (player.velocityY > 14) player.velocityY = 14;
 
-    player.y += player.velocityY;
+    player.y += player.velocityY * delta;
 
     player.grounded = false;
 
@@ -510,10 +511,14 @@ document.addEventListener("keydown", e => {
 });
 
 // MAIN GAME LOOP
-function gameLoop() {
+function gameLoop(timestamp = 0) {
+    const delta = lastFrameTime === null
+        ? 1
+        : Math.max(0, Math.min((timestamp - lastFrameTime) / (1000 / 60), 2));
+    lastFrameTime = timestamp;
 
     if (!paused && !gameOver && !won) {
-        update();
+        update(delta);
     }
 
     draw();
