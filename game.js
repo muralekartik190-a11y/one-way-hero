@@ -413,6 +413,14 @@ function drawPlatforms() {
             platform.width,
             8
         );
+        ctx.fillStyle = "#164A2B";
+        for (let markerX = platform.x + 14; markerX < platform.x + platform.width - 8; markerX += 28) {
+            ctx.beginPath();
+            ctx.moveTo(markerX, platform.y + 1);
+            ctx.lineTo(markerX - 4, platform.y + 7);
+            ctx.lineTo(markerX + 4, platform.y + 7);
+            ctx.fill();
+        }
     });
 }
 

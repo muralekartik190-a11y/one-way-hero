@@ -211,6 +211,7 @@ test("game canvas and status expose keyboard and screen-reader guidance", () => 
     assert.match(html, /<canvas[^>]*tabindex="0"[^>]*aria-label=/);
     assert.match(html, /aria-describedby="gameInstructions"/);
     assert.match(html, /id="status" role="status" aria-live="polite"/);
+    assert.match(html, /One-way platforms let you jump through from below; land on top/);
 });
 
 test("pause control toggles pause state and updates its label", () => {
