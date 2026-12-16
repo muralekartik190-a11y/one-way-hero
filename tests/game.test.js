@@ -520,7 +520,9 @@ test("keyboard-activated touch buttons provide a single accessible action", () =
 
 test("README documents startup, controls, persistence, and tests", () => {
     assert.match(readme, /Open `index\.html`/);
-    assert.match(readme, /Best score and the Level 2 unlock/);
+    assert.match(readme, /Level 1 includes a checkpoint/);
+    assert.match(readme, /moving platform, one-use switches/);
+    assert.match(readme, /Best score, sound preference, and the Level 2 unlock/);
     assert.match(readme, /node --test/);
 });
 

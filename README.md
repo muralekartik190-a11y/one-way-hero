@@ -18,7 +18,7 @@ Open `index.html` in a modern browser. Use the on-screen buttons on touch device
 
 One-way platforms allow the hero to jump through from below and land from above. In Level 2, each nearby switch can be used once to create a temporary platform. Platforms last eight seconds; the level timer and switch energy are shown in the HUD.
 
-Best score and the Level 2 unlock are saved in the browser's local storage.
+Level 1 includes a checkpoint. Level 2 adds a moving platform, one-use switches, and a countdown. Best score, sound preference, and the Level 2 unlock are saved in the browser's local storage. Use the Sound button to mute or enable effects.
 
 ## Tests
 
