@@ -433,6 +433,23 @@ test("Level 2 timeout reports its own loss reason", () => {
     assert.equal(elements.status.textContent, "GAME OVER: Time ran out.");
 });
 
+test("a timeout on the exit cannot also complete the level", () => {
+    const {context, advanceTime} = loadGame();
+
+    vm.runInContext(`
+        level2Unlocked = true;
+        startLevelTwo();
+        levelTime = 1;
+        player.x = 905;
+        player.y = 460;
+    `, context);
+    advanceTime(1000);
+    vm.runInContext("update()", context);
+
+    assert.equal(vm.runInContext("gameOver", context), true);
+    assert.equal(vm.runInContext("won", context), false);
+});
+
 test("Level 2 timer and switch energy are exposed in the HUD", () => {
     const {context, elements} = loadGame();
 

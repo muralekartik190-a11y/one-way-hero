@@ -398,18 +398,22 @@ function update(delta = 1) {
     });
 
     // Win condition
-    if (player.x > 900 && player.y + player.height >= 500) {
-        won = true;
-        if (level === 1 && !level2Unlocked) {
-            level2Unlocked = true;
-            localStorage.setItem("oneWayHeroLevel2Unlocked", "true");
+    if (!gameOver && player.x > 900 && player.y + player.height >= 500) {
+        if (!won) {
+            won = true;
+            playSound(1040, 0.18);
+            if (level === 1 && !level2Unlocked) {
+                level2Unlocked = true;
+                localStorage.setItem("oneWayHeroLevel2Unlocked", "true");
+            }
         }
     }
 
     // Lose condition
-    if (health <= 0) {
+    if (health <= 0 && !gameOver) {
         gameOver = true;
         lossReason = "No health remains.";
+        playSound(180, 0.24);
     }
 
     updateHUD();
