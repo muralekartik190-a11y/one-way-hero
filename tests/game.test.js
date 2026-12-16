@@ -324,6 +324,7 @@ test("game canvas and status expose keyboard and screen-reader guidance", () => 
     assert.match(html, /id="status" role="status" aria-live="polite"/);
     assert.match(html, /One-way platforms let you jump through from below; land on top/);
     assert.match(html, /id="tutorialAnnouncement" class="visually-hidden" role="status"/);
+    assert.match(html, /aria-live="polite" aria-atomic="true">🪙 Coins/);
 });
 
 test("progressive tutorial instructions are announced to assistive technology", () => {
