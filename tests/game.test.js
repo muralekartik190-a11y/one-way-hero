@@ -35,7 +35,7 @@ function loadGame(savedValues = new Map()) {
         bestScore: {textContent: ""},
         status: {textContent: ""},
         levelTwoButton: {disabled: true},
-        pauseButton: {textContent: ""},
+        pauseButton: {textContent: "", setAttribute(name, value) { this[name] = value; }},
         soundButton: {textContent: "", setAttribute(name, value) { this[name] = value; }},
         tutorialAnnouncement: {textContent: ""},
         switchAnnouncement: {textContent: ""},
@@ -356,10 +356,12 @@ test("pause control toggles pause state and updates its label", () => {
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), true);
     assert.equal(elements.pauseButton.textContent, "Resume");
+    assert.equal(elements.pauseButton["aria-pressed"], "true");
 
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), false);
     assert.equal(elements.pauseButton.textContent, "Pause");
+    assert.equal(elements.pauseButton["aria-pressed"], "false");
 });
 
 test("sound effects can be enabled and muted persistently", () => {

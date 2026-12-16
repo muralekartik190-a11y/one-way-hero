@@ -658,7 +658,9 @@ function updateHUD() {
     document.getElementById("health").textContent = health;
     document.getElementById("healthIndicator").className = health <= 1 ? "health-warning" : "";
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
-    document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
+    const pauseButton = document.getElementById("pauseButton");
+    pauseButton.textContent = paused ? "Resume" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(paused));
     document.getElementById("tutorialAnnouncement").textContent = tutorialMessage;
     document.getElementById("switchAnnouncement").textContent = switchMessage;
     const soundButton = document.getElementById("soundButton");
