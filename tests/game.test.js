@@ -30,6 +30,7 @@ function loadGame(savedValues = new Map()) {
             })
         },
         health: {textContent: ""},
+        healthIndicator: {className: ""},
         score: {textContent: ""},
         bestScore: {textContent: ""},
         status: {textContent: ""},
@@ -415,6 +416,16 @@ test("low remaining time uses the resource warning style", () => {
     vm.runInContext("level2Unlocked = true; startLevelTwo(); levelTime = 10; updateHUD()", context);
 
     assert.equal(elements.levelResources.className, "warning");
+});
+
+test("low health is highlighted before the final fall", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("health = 1; updateHUD()", context);
+    assert.equal(elements.healthIndicator.className, "health-warning");
+
+    vm.runInContext("health = 3; updateHUD()", context);
+    assert.equal(elements.healthIndicator.className, "");
 });
 
 test("Level 2 timer and temporary platforms stop aging while paused", () => {

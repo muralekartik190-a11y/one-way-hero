@@ -38,6 +38,11 @@ h1 {
     font-weight: bold;
 }
 
+.health-warning {
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
 canvas {
     display: block;
     width: 100%;

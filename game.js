@@ -644,6 +644,7 @@ function updateHUD() {
     document.getElementById("score").textContent = score;
     document.getElementById("bestScore").textContent = bestScore;
     document.getElementById("health").textContent = health;
+    document.getElementById("healthIndicator").className = health <= 1 ? "health-warning" : "";
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
     document.getElementById("tutorialAnnouncement").textContent = tutorialMessage;
