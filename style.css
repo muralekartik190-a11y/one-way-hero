@@ -33,6 +33,11 @@ h1 {
     font-size: 17px;
 }
 
+#levelResources.warning {
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
 canvas {
     display: block;
     width: 100%;
