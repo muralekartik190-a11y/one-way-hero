@@ -5,6 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 function loadGame() {
+    const listeners = {};
     const elements = {
         gameCanvas: {
             width: 960,
@@ -21,22 +22,25 @@ function loadGame() {
         Date,
         document: {
             getElementById: id => elements[id],
-            addEventListener: () => {},
+            addEventListener: (type, listener) => {
+                listeners[type] = listeners[type] || [];
+                listeners[type].push(listener);
+            },
             querySelectorAll: () => []
         },
         requestAnimationFrame: () => {}
     });
 
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), context);
-    return context;
+    return {context, listeners};
 }
 
 test("game initializes and renders its first frame", () => {
-    assert.doesNotThrow(loadGame);
+    assert.doesNotThrow(() => loadGame());
 });
 
 test("player passes upward through a one-way platform and lands from above", () => {
-    const context = loadGame();
+    const {context} = loadGame();
 
     vm.runInContext(`
         player.x = 180;
@@ -60,7 +64,7 @@ test("player passes upward through a one-way platform and lands from above", () 
 });
 
 test("using all switch energy does not end the level", () => {
-    const context = loadGame();
+    const {context} = loadGame();
 
     vm.runInContext(`
         startLevelTwo();
@@ -73,5 +77,17 @@ test("using all switch energy does not end the level", () => {
 
     assert.equal(vm.runInContext("switchEnergy", context), 0);
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 3);
+    assert.equal(vm.runInContext("gameOver", context), false);
+});
+
+test("R restarts Level 2 instead of returning to Level 1", () => {
+    const {context, listeners} = loadGame();
+
+    vm.runInContext("startLevelTwo(); player.x = 300; switchEnergy = 1;", context);
+    listeners.keydown[0]({code: "KeyR", preventDefault() {}});
+
+    assert.equal(vm.runInContext("level", context), 2);
+    assert.equal(vm.runInContext("player.x", context), 60);
+    assert.equal(vm.runInContext("switchEnergy", context), 3);
     assert.equal(vm.runInContext("gameOver", context), false);
 });

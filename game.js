@@ -94,7 +94,7 @@ document.addEventListener("keydown", function(e) {
         if (!gameOver && !won) paused = !paused;
     }
 
-    if (e.code === "KeyR") restartGame();
+    if (e.code === "KeyR") restartLevel();
     if (e.code === "KeyG" && level === 2 && gameOver) restartGame();
     if (e.code === "KeyE" && level === 2 && !paused && !gameOver && !won) activateSwitch();
 });
