@@ -41,6 +41,15 @@ function loadGame(savedValues = new Map()) {
         switchAnnouncement: {textContent: ""},
         levelResources: {hidden: true, textContent: "", className: ""}
     };
+    const documentObject = {
+        hidden: false,
+        getElementById: id => elements[id],
+        addEventListener: (type, listener) => {
+            listeners[type] = listeners[type] || [];
+            listeners[type].push(listener);
+        },
+        querySelectorAll: () => touchButtons
+    };
     const audioStats = {played: 0};
     const windowObject = {
         devicePixelRatio: 2,
@@ -73,14 +82,7 @@ function loadGame(savedValues = new Map()) {
     };
     const context = vm.createContext({
         Date: {now: () => now},
-        document: {
-            getElementById: id => elements[id],
-            addEventListener: (type, listener) => {
-                listeners[type] = listeners[type] || [];
-                listeners[type].push(listener);
-            },
-            querySelectorAll: () => touchButtons
-        },
+        document: documentObject,
         window: windowObject,
         localStorage: {
             getItem: key => savedValues.get(key) || null,
@@ -98,6 +100,7 @@ function loadGame(savedValues = new Map()) {
         audioStats,
         drawnText,
         windowObject,
+        documentObject,
         touchButtons,
         advanceTime: milliseconds => { now += milliseconds; }
     };
@@ -502,6 +505,24 @@ test("Level 2 timer and temporary platforms stop aging while paused", () => {
     advanceTime(5000);
     vm.runInContext("togglePause(); update()", context);
 
+    assert.equal(vm.runInContext("levelTime", context), 120);
+    assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
+});
+
+test("hiding the page pauses gameplay and returning resumes it", () => {
+    const {context, documentObject, listeners, advanceTime} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); player.x = 120; player.y = 420; activateSwitch()", context);
+    documentObject.hidden = true;
+    listeners.visibilitychange[0]();
+    assert.equal(vm.runInContext("paused", context), true);
+
+    advanceTime(5000);
+    documentObject.hidden = false;
+    listeners.visibilitychange[0]();
+    vm.runInContext("update()", context);
+
+    assert.equal(vm.runInContext("paused", context), false);
     assert.equal(vm.runInContext("levelTime", context), 120);
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
 });

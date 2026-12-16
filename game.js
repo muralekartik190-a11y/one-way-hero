@@ -41,6 +41,7 @@ let lastFrameTime = null;
 let jumpBufferTime = 0;
 let coyoteTime = 0;
 let pauseStartedAt = 0;
+let pausedForVisibility = false;
 let checkpoint = {x: 60, y: 420};
 let checkpointReached = false;
 
@@ -121,6 +122,16 @@ document.addEventListener("keyup", function(e) {
 
 window.addEventListener("blur", () => {
     keys = {};
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !paused && !gameOver && !won) {
+        pausedForVisibility = true;
+        togglePause();
+    } else if (!document.hidden && pausedForVisibility) {
+        pausedForVisibility = false;
+        togglePause();
+    }
 });
 
 document.querySelectorAll("[data-key]").forEach(button => {
