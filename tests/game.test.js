@@ -390,6 +390,17 @@ test("lose state explains when health runs out", () => {
     assert.ok(drawnText.includes("No health remains."));
 });
 
+test("Level 2 timeout reports its own loss reason", () => {
+    const {context, elements, advanceTime} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); levelTime = 1", context);
+    advanceTime(1000);
+    vm.runInContext("update()", context);
+
+    assert.equal(vm.runInContext("gameOver", context), true);
+    assert.equal(elements.status.textContent, "GAME OVER: Time ran out.");
+});
+
 test("Level 2 timer and switch energy are exposed in the HUD", () => {
     const {context, elements} = loadGame();
 
