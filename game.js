@@ -135,7 +135,7 @@ document.querySelectorAll("[data-key]").forEach(button => {
     button.addEventListener("click", event => {
         if (event.detail !== 0 || paused || gameOver || won) return;
         if (code === "Space") {
-            requestJump();
+            if (!keys.Space) requestJump();
         } else if (code === "KeyE") {
             activateSwitch();
         } else if (code === "ArrowLeft") {

@@ -518,6 +518,17 @@ test("keyboard-activated touch buttons provide a single accessible action", () =
     assert.equal(vm.runInContext("player.x", context), 65);
 });
 
+test("Space on the focused jump button does not queue a duplicate jump", () => {
+    const {context, listeners, touchButtons} = loadGame();
+
+    vm.runInContext("player.grounded = true", context);
+    listeners.keydown[0]({code: "Space", preventDefault() {}});
+    touchButtons[1].handlers.click({detail: 0});
+
+    assert.equal(vm.runInContext("player.velocityY", context), -13);
+    assert.equal(vm.runInContext("jumpBufferTime", context), 0);
+});
+
 test("README documents startup, controls, persistence, and tests", () => {
     assert.match(readme, /Open `index\.html`/);
     assert.match(readme, /Level 1 includes a checkpoint/);
