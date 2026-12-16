@@ -65,6 +65,12 @@ button:hover {
     background: #ffe082;
 }
 
+button:focus-visible,
+canvas:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
 .touch-controls {
     display: flex;
     justify-content: center;

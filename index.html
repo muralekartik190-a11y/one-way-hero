@@ -16,20 +16,20 @@
             <span>❤️ Health: <b id="health">3</b></span>
             <span>🪙 Coins: <b id="score">0</b></span>
             <span>🏆 Best: <b id="bestScore">0</b></span>
-            <span id="status">LEVEL 1</span>
+            <span id="status" role="status" aria-live="polite" aria-atomic="true">LEVEL 1</span>
         </div>
 
-        <canvas id="gameCanvas" width="960" height="540"></canvas>
+        <canvas id="gameCanvas" width="960" height="540" tabindex="0" aria-label="One Way Hero game. Use arrow keys or A and D to move, Space to jump, and E to activate switches in Level 2." aria-describedby="gameInstructions"></canvas>
 
         <div class="controls">
-            <p>← → Move | SPACE Jump | E Switch (Level 2) | R Restart | P Pause | 2 Level 2 after Level 1</p>
-            <button onclick="restartGame()">Restart Game</button>
-            <button id="levelTwoButton" onclick="startLevelTwo()" disabled>Play Level 2</button>
+            <p id="gameInstructions">← → or A/D Move | SPACE Jump | E Switch (Level 2) | R Restart | P Pause | 2 Level 2 after Level 1</p>
+            <button type="button" onclick="restartGame()">Restart Game</button>
+            <button type="button" id="levelTwoButton" onclick="startLevelTwo()" disabled>Play Level 2</button>
             <div class="touch-controls" aria-label="Touch controls">
-                <button data-key="ArrowLeft" aria-label="Move left">◀</button>
-                <button data-key="Space" aria-label="Jump">JUMP</button>
-                <button data-key="ArrowRight" aria-label="Move right">▶</button>
-                <button data-key="KeyE" aria-label="Activate switch">E</button>
+                <button type="button" data-key="ArrowLeft" aria-label="Move left">◀</button>
+                <button type="button" data-key="Space" aria-label="Jump">JUMP</button>
+                <button type="button" data-key="ArrowRight" aria-label="Move right">▶</button>
+                <button type="button" data-key="KeyE" aria-label="Activate switch">E</button>
             </div>
         </div>
     </div>

@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 function loadGame(savedValues = new Map()) {
     const listeners = {};
@@ -194,4 +195,10 @@ test("canvas backing resolution scales for high-DPI displays", () => {
 
     vm.runInContext("player.x = 945; update()", context);
     assert.equal(vm.runInContext("player.x", context), 930);
+});
+
+test("game canvas and status expose keyboard and screen-reader guidance", () => {
+    assert.match(html, /<canvas[^>]*tabindex="0"[^>]*aria-label=/);
+    assert.match(html, /aria-describedby="gameInstructions"/);
+    assert.match(html, /id="status" role="status" aria-live="polite"/);
 });
