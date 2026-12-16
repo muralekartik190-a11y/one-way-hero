@@ -100,9 +100,7 @@ document.addEventListener("keydown", function(e) {
         requestJump();
     }
 
-    if (e.code === "KeyP" || e.code === "Escape") {
-        if (!gameOver && !won) paused = !paused;
-    }
+    if (e.code === "KeyP" || e.code === "Escape") togglePause();
 
     if (e.code === "KeyR") restartLevel();
     if (e.code === "KeyG" && level === 2 && gameOver) restartGame();
@@ -200,6 +198,12 @@ function startLevelTwo() {
 function restartLevel() {
     if (level === 2) startLevelTwo();
     else restartGame();
+}
+
+function togglePause() {
+    if (gameOver || won) return;
+    paused = !paused;
+    updateHUD();
 }
 
 function activateSwitch() {
@@ -561,6 +565,7 @@ function updateHUD() {
     document.getElementById("bestScore").textContent = bestScore;
     document.getElementById("health").textContent = health;
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
+    document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
 
     document.getElementById("status").textContent =
         won ? "LEVEL COMPLETED" :

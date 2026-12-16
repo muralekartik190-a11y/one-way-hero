@@ -20,7 +20,8 @@ function loadGame(savedValues = new Map()) {
         score: {textContent: ""},
         bestScore: {textContent: ""},
         status: {textContent: ""},
-        levelTwoButton: {disabled: true}
+        levelTwoButton: {disabled: true},
+        pauseButton: {textContent: ""}
     };
     const context = vm.createContext({
         Date,
@@ -201,4 +202,16 @@ test("game canvas and status expose keyboard and screen-reader guidance", () => 
     assert.match(html, /<canvas[^>]*tabindex="0"[^>]*aria-label=/);
     assert.match(html, /aria-describedby="gameInstructions"/);
     assert.match(html, /id="status" role="status" aria-live="polite"/);
+});
+
+test("pause control toggles pause state and updates its label", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("togglePause()", context);
+    assert.equal(vm.runInContext("paused", context), true);
+    assert.equal(elements.pauseButton.textContent, "Resume");
+
+    vm.runInContext("togglePause()", context);
+    assert.equal(vm.runInContext("paused", context), false);
+    assert.equal(elements.pauseButton.textContent, "Pause");
 });

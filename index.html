@@ -22,9 +22,10 @@
         <canvas id="gameCanvas" width="960" height="540" tabindex="0" aria-label="One Way Hero game. Use arrow keys or A and D to move, Space to jump, and E to activate switches in Level 2." aria-describedby="gameInstructions"></canvas>
 
         <div class="controls">
-            <p id="gameInstructions">← → or A/D Move | SPACE Jump | E Switch (Level 2) | R Restart | P Pause | 2 Level 2 after Level 1</p>
+            <p id="gameInstructions">← → or A/D Move | SPACE Jump | E Switch (Level 2) | R Restart | P/Esc Pause | 2 Level 2 after Level 1</p>
             <button type="button" onclick="restartGame()">Restart Game</button>
             <button type="button" id="levelTwoButton" onclick="startLevelTwo()" disabled>Play Level 2</button>
+            <button type="button" id="pauseButton" onclick="togglePause()">Pause</button>
             <div class="touch-controls" aria-label="Touch controls">
                 <button type="button" data-key="ArrowLeft" aria-label="Move left">◀</button>
                 <button type="button" data-key="Space" aria-label="Jump">JUMP</button>
