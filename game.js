@@ -22,6 +22,8 @@ let switchMessage = "";
 let switchMessageUntil = 0;
 let lastFrameTime = null;
 let jumpBufferTime = 0;
+let checkpoint = {x: 60, y: 420};
+let checkpointReached = false;
 
 const levelTwoPlatforms = [
     {x: 0, y: 500, width: 190, height: 40},
@@ -120,6 +122,8 @@ function restartGame() {
     activePlatforms = levelOnePlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
+    checkpoint = {x: 60, y: 420};
+    checkpointReached = false;
     levelTime = 120;
     lastTimerTick = Date.now();
     resetPlayer();
@@ -172,6 +176,8 @@ function startLevelTwo() {
     activePlatforms = levelTwoPlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
+    checkpoint = {x: 60, y: 420};
+    checkpointReached = false;
     levelTime = 120;
     lastTimerTick = Date.now();
     coins = [];
@@ -247,6 +253,10 @@ function update(delta = 1) {
             player.y = platform.y - player.height;
             player.velocityY = 0;
             player.grounded = true;
+            if (level === 1 && platform === levelOnePlatforms[2]) {
+                checkpoint = {x: 365, y: 460};
+                checkpointReached = true;
+            }
             if (tutorialStep === 2) {
                 tutorialStep = 3;
                 tutorialMessage = "Nice landing! Reach the exit on the far right.";
@@ -297,8 +307,8 @@ function update(delta = 1) {
 
 // RESPAWN
 function respawn() {
-    player.x = 60;
-    player.y = 420;
+    player.x = checkpoint.x;
+    player.y = checkpoint.y;
     player.velocityY = 0;
     player.grounded = false;
 }
@@ -437,6 +447,21 @@ function drawFinish() {
     ctx.fill();
 }
 
+function drawCheckpoint() {
+    if (level !== 1) return;
+    ctx.fillStyle = checkpointReached ? "#FFD43B" : "#7F8C8D";
+    ctx.fillRect(375, 450, 4, 50);
+    ctx.beginPath();
+    ctx.moveTo(379, 450);
+    ctx.lineTo(398, 457);
+    ctx.lineTo(379, 464);
+    ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.font = "11px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("CHECKPOINT", 385, 443);
+}
+
 // DRAW GAME
 function draw() {
 
@@ -444,6 +469,7 @@ function draw() {
     drawPlatforms();
     drawCoins();
     drawFinish();
+    drawCheckpoint();
     drawPlayer();
     if (level === 2) {
         switches.forEach(sw => {

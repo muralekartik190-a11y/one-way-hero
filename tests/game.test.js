@@ -138,3 +138,20 @@ test("repeated pause key presses do not undo the pause state", () => {
     listeners["window:blur"]();
     assert.equal(vm.runInContext("keys.KeyD", context), undefined);
 });
+
+test("reaching the Level 1 checkpoint changes the respawn location", () => {
+    const {context} = loadGame();
+
+    vm.runInContext(`
+        player.x = 360;
+        player.y = 450;
+        player.velocityY = 10;
+        update();
+        health = 2;
+        respawn();
+    `, context);
+
+    assert.equal(vm.runInContext("checkpointReached", context), true);
+    assert.equal(vm.runInContext("player.x", context), 365);
+    assert.equal(vm.runInContext("player.y", context), 460);
+});
