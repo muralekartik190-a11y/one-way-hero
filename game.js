@@ -237,6 +237,7 @@ function togglePause() {
 }
 
 function toggleSound() {
+    if (!(window.AudioContext || window.webkitAudioContext)) return;
     soundEnabled = !soundEnabled;
     localStorage.setItem("oneWayHeroSoundEnabled", String(soundEnabled));
     updateHUD();
@@ -645,6 +646,7 @@ function updateHUD() {
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
     const soundButton = document.getElementById("soundButton");
+    soundButton.disabled = !(window.AudioContext || window.webkitAudioContext);
     soundButton.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
     const levelResources = document.getElementById("levelResources");

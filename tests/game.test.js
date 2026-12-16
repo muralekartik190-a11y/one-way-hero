@@ -32,6 +32,35 @@ function loadGame(savedValues = new Map()) {
         levelResources: {hidden: true, textContent: "", className: ""}
     };
     const audioStats = {played: 0};
+    const windowObject = {
+        devicePixelRatio: 2,
+        AudioContext: class {
+            constructor() {
+                this.currentTime = 0;
+                this.destination = {};
+            }
+            createOscillator() {
+                return {
+                    frequency: {value: 0},
+                    connect() {},
+                    start: () => { audioStats.played++; },
+                    stop() {}
+                };
+            }
+            createGain() {
+                return {
+                    gain: {
+                        setValueAtTime() {},
+                        exponentialRampToValueAtTime() {}
+                    },
+                    connect() {}
+                };
+            }
+        },
+        addEventListener: (type, listener) => {
+            listeners[`window:${type}`] = listener;
+        }
+    };
     const context = vm.createContext({
         Date: {now: () => now},
         document: {
@@ -42,35 +71,7 @@ function loadGame(savedValues = new Map()) {
             },
             querySelectorAll: () => []
         },
-        window: {
-            devicePixelRatio: 2,
-            AudioContext: class {
-                constructor() {
-                    this.currentTime = 0;
-                    this.destination = {};
-                }
-                createOscillator() {
-                    return {
-                        frequency: {value: 0},
-                        connect() {},
-                        start: () => { audioStats.played++; },
-                        stop() {}
-                    };
-                }
-                createGain() {
-                    return {
-                        gain: {
-                            setValueAtTime() {},
-                            exponentialRampToValueAtTime() {}
-                        },
-                        connect() {}
-                    };
-                }
-            },
-            addEventListener: (type, listener) => {
-                listeners[`window:${type}`] = listener;
-            }
-        },
+        window: windowObject,
         localStorage: {
             getItem: key => savedValues.get(key) || null,
             setItem: (key, value) => savedValues.set(key, value)
@@ -86,6 +87,7 @@ function loadGame(savedValues = new Map()) {
         elements,
         audioStats,
         drawnText,
+        windowObject,
         advanceTime: milliseconds => { now += milliseconds; }
     };
 }
@@ -319,6 +321,16 @@ test("sound effects can be enabled and muted persistently", () => {
     vm.runInContext("toggleSound(); playSound(440, 0.1)", context);
     assert.equal(elements.soundButton.textContent, "Sound: Off");
     assert.equal(audioStats.played, 1);
+});
+
+test("sound control is disabled when Web Audio is unavailable", () => {
+    const {context, elements, windowObject} = loadGame();
+    windowObject.AudioContext = undefined;
+
+    vm.runInContext("updateHUD(); toggleSound()", context);
+
+    assert.equal(elements.soundButton.disabled, true);
+    assert.equal(vm.runInContext("soundEnabled", context), false);
 });
 
 test("win screen summarizes the score and newly unlocked level", () => {
