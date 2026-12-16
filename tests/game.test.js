@@ -487,6 +487,30 @@ test("a timeout on the exit cannot also complete the level", () => {
     assert.equal(vm.runInContext("won", context), false);
 });
 
+test("keyboard movement and jumping can complete both levels", () => {
+    const {context} = loadGame();
+
+    vm.runInContext(`
+        for (let frame = 0; frame < 1200 && !won && !gameOver; frame++) {
+            if (player.grounded && player.x < 890) requestJump();
+            keys.KeyD = true;
+            update();
+        }
+    `, context);
+    assert.equal(vm.runInContext("won", context), true, "Level 1 should be completable");
+
+    vm.runInContext(`
+        startLevelTwo();
+        for (let frame = 0; frame < 1200 && !won && !gameOver; frame++) {
+            if (player.grounded && player.x < 890) requestJump();
+            keys.KeyD = true;
+            update();
+        }
+    `, context);
+
+    assert.equal(vm.runInContext("won", context), true, "Level 2 should be completable");
+});
+
 test("Level 2 timer and switch energy are exposed in the HUD", () => {
     const {context, elements} = loadGame();
 
