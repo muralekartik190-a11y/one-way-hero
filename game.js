@@ -517,12 +517,6 @@ function draw() {
             ctx.textAlign = "center";
             ctx.fillText("E", sw.x, 474);
         });
-        ctx.fillStyle = "#102030";
-        ctx.fillRect(10, 68, 300, 30);
-        ctx.fillStyle = "white";
-        ctx.font = "16px Arial";
-        ctx.textAlign = "left";
-        ctx.fillText("Energy: " + switchEnergy + "   Time: " + levelTime + "s", 20, 89);
     }
     if (Date.now() < switchMessageUntil) {
         ctx.fillStyle = "white"; ctx.textAlign = "center"; ctx.font = "18px Arial";
@@ -584,6 +578,9 @@ function updateHUD() {
     document.getElementById("health").textContent = health;
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
+    const levelResources = document.getElementById("levelResources");
+    levelResources.hidden = level !== 2;
+    levelResources.textContent = "Switch energy: " + switchEnergy + " | Time: " + levelTime + "s";
 
     document.getElementById("status").textContent =
         won ? "LEVEL COMPLETED" :

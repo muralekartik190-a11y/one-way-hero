@@ -23,7 +23,8 @@ function loadGame(savedValues = new Map()) {
         bestScore: {textContent: ""},
         status: {textContent: ""},
         levelTwoButton: {disabled: true},
-        pauseButton: {textContent: ""}
+        pauseButton: {textContent: ""},
+        levelResources: {hidden: true, textContent: ""}
     };
     const context = vm.createContext({
         Date: {now: () => now},
@@ -222,6 +223,15 @@ test("pause control toggles pause state and updates its label", () => {
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), false);
     assert.equal(elements.pauseButton.textContent, "Pause");
+});
+
+test("Level 2 timer and switch energy are exposed in the HUD", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo()", context);
+
+    assert.equal(elements.levelResources.hidden, false);
+    assert.equal(elements.levelResources.textContent, "Switch energy: 3 | Time: 120s");
 });
 
 test("Level 2 timer and temporary platforms stop aging while paused", () => {
