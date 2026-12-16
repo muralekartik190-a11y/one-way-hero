@@ -645,6 +645,7 @@ function updateHUD() {
     document.getElementById("health").textContent = health;
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
+    document.getElementById("tutorialAnnouncement").textContent = tutorialMessage;
     const soundButton = document.getElementById("soundButton");
     soundButton.disabled = !(window.AudioContext || window.webkitAudioContext);
     soundButton.textContent = soundEnabled ? "Sound: On" : "Sound: Off";

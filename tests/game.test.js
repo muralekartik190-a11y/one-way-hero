@@ -29,6 +29,7 @@ function loadGame(savedValues = new Map()) {
         levelTwoButton: {disabled: true},
         pauseButton: {textContent: ""},
         soundButton: {textContent: "", setAttribute(name, value) { this[name] = value; }},
+        tutorialAnnouncement: {textContent: ""},
         levelResources: {hidden: true, textContent: "", className: ""}
     };
     const audioStats = {played: 0};
@@ -295,6 +296,15 @@ test("game canvas and status expose keyboard and screen-reader guidance", () => 
     assert.match(html, /aria-describedby="gameInstructions"/);
     assert.match(html, /id="status" role="status" aria-live="polite"/);
     assert.match(html, /One-way platforms let you jump through from below; land on top/);
+    assert.match(html, /id="tutorialAnnouncement" class="visually-hidden" role="status"/);
+});
+
+test("progressive tutorial instructions are announced to assistive technology", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("keys.KeyD = true; update()", context);
+
+    assert.equal(elements.tutorialAnnouncement.textContent, "Great! Press Space, ↑, or W to jump.");
 });
 
 test("pause control toggles pause state and updates its label", () => {
