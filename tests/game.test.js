@@ -10,6 +10,7 @@ function loadGame(savedValues = new Map()) {
         gameCanvas: {
             width: 960,
             height: 540,
+            style: {},
             getContext: () => new Proxy({}, {
                 get: (target, property) => target[property] || (() => {})
             })
@@ -31,6 +32,7 @@ function loadGame(savedValues = new Map()) {
             querySelectorAll: () => []
         },
         window: {
+            devicePixelRatio: 2,
             addEventListener: (type, listener) => {
                 listeners[`window:${type}`] = listener;
             }
@@ -182,4 +184,14 @@ test("Level 2 unlock persists and enables its selection button", () => {
 
     const reloaded = loadGame(savedValues);
     assert.equal(vm.runInContext("level2Unlocked", reloaded.context), true);
+});
+
+test("canvas backing resolution scales for high-DPI displays", () => {
+    const {context, elements} = loadGame();
+
+    assert.equal(elements.gameCanvas.width, 1920);
+    assert.equal(elements.gameCanvas.height, 1080);
+
+    vm.runInContext("player.x = 945; update()", context);
+    assert.equal(vm.runInContext("player.x", context), 930);
 });

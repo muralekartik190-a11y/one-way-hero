@@ -1,6 +1,18 @@
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const GAME_WIDTH = 960;
+const GAME_HEIGHT = 540;
+
+function resizeCanvas() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = GAME_WIDTH * ratio;
+    canvas.height = GAME_HEIGHT * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 
 let keys = {};
 let score = 0;
@@ -267,8 +279,8 @@ function update(delta = 1) {
 
     // Screen boundaries
     if (player.x < 0) player.x = 0;
-    if (player.x + player.width > canvas.width) {
-        player.x = canvas.width - player.width;
+    if (player.x + player.width > GAME_WIDTH) {
+        player.x = GAME_WIDTH - player.width;
     }
 
     // Falling into a gap
