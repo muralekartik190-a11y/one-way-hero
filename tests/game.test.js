@@ -277,6 +277,14 @@ test("best score persists and updates the HUD", () => {
     assert.equal(elements.bestScore.textContent, 30);
 });
 
+test("invalid saved best scores safely fall back to zero", () => {
+    const savedValues = new Map([["oneWayHeroBestScore", "not-a-score"]]);
+    const {context, elements} = loadGame(savedValues);
+
+    assert.equal(vm.runInContext("bestScore", context), 0);
+    assert.equal(elements.bestScore.textContent, 0);
+});
+
 test("collecting a coin awards points only once", () => {
     const {context, elements} = loadGame();
 

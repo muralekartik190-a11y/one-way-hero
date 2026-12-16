@@ -16,7 +16,8 @@ window.addEventListener("resize", resizeCanvas);
 
 let keys = {};
 let score = 0;
-let bestScore = Number(localStorage.getItem("oneWayHeroBestScore") || 0);
+const storedBestScore = Number(localStorage.getItem("oneWayHeroBestScore") || 0);
+let bestScore = Number.isSafeInteger(storedBestScore) && storedBestScore >= 0 ? storedBestScore : 0;
 let soundEnabled = localStorage.getItem("oneWayHeroSoundEnabled") === "true";
 let audioContext = null;
 let health = 3;
