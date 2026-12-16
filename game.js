@@ -598,7 +598,7 @@ function updateHUD() {
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
     const levelResources = document.getElementById("levelResources");
     levelResources.hidden = level !== 2;
-    levelResources.className = level === 2 && switchEnergy <= 1 ? "warning" : "";
+    levelResources.className = level === 2 && (switchEnergy <= 1 || levelTime <= 10) ? "warning" : "";
     levelResources.textContent = "Switch energy: " + switchEnergy + " | Time: " + levelTime + "s";
 
     document.getElementById("status").textContent =

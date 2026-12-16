@@ -264,6 +264,14 @@ test("low switch energy is visibly and accessibly highlighted", () => {
     assert.equal(elements.levelResources.className, "");
 });
 
+test("low remaining time uses the resource warning style", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); levelTime = 10; updateHUD()", context);
+
+    assert.equal(elements.levelResources.className, "warning");
+});
+
 test("Level 2 timer and temporary platforms stop aging while paused", () => {
     const {context, advanceTime} = loadGame();
 
