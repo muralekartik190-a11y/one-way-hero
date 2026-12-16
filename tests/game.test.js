@@ -25,8 +25,10 @@ function loadGame(savedValues = new Map()) {
         status: {textContent: ""},
         levelTwoButton: {disabled: true},
         pauseButton: {textContent: ""},
+        soundButton: {textContent: "", setAttribute(name, value) { this[name] = value; }},
         levelResources: {hidden: true, textContent: "", className: ""}
     };
+    const audioStats = {played: 0};
     const context = vm.createContext({
         Date: {now: () => now},
         document: {
@@ -39,6 +41,29 @@ function loadGame(savedValues = new Map()) {
         },
         window: {
             devicePixelRatio: 2,
+            AudioContext: class {
+                constructor() {
+                    this.currentTime = 0;
+                    this.destination = {};
+                }
+                createOscillator() {
+                    return {
+                        frequency: {value: 0},
+                        connect() {},
+                        start: () => { audioStats.played++; },
+                        stop() {}
+                    };
+                }
+                createGain() {
+                    return {
+                        gain: {
+                            setValueAtTime() {},
+                            exponentialRampToValueAtTime() {}
+                        },
+                        connect() {}
+                    };
+                }
+            },
             addEventListener: (type, listener) => {
                 listeners[`window:${type}`] = listener;
             }
@@ -56,6 +81,7 @@ function loadGame(savedValues = new Map()) {
         listeners,
         savedValues,
         elements,
+        audioStats,
         advanceTime: milliseconds => { now += milliseconds; }
     };
 }
@@ -243,6 +269,20 @@ test("pause control toggles pause state and updates its label", () => {
     vm.runInContext("togglePause()", context);
     assert.equal(vm.runInContext("paused", context), false);
     assert.equal(elements.pauseButton.textContent, "Pause");
+});
+
+test("sound effects can be enabled and muted persistently", () => {
+    const {context, elements, savedValues, audioStats} = loadGame();
+
+    vm.runInContext("toggleSound(); playSound(440, 0.1)", context);
+    assert.equal(savedValues.get("oneWayHeroSoundEnabled"), "true");
+    assert.equal(elements.soundButton.textContent, "Sound: On");
+    assert.equal(elements.soundButton["aria-pressed"], "true");
+    assert.equal(audioStats.played, 1);
+
+    vm.runInContext("toggleSound(); playSound(440, 0.1)", context);
+    assert.equal(elements.soundButton.textContent, "Sound: Off");
+    assert.equal(audioStats.played, 1);
 });
 
 test("Level 2 timer and switch energy are exposed in the HUD", () => {

@@ -17,6 +17,8 @@ window.addEventListener("resize", resizeCanvas);
 let keys = {};
 let score = 0;
 let bestScore = Number(localStorage.getItem("oneWayHeroBestScore") || 0);
+let soundEnabled = localStorage.getItem("oneWayHeroSoundEnabled") === "true";
+let audioContext = null;
 let health = 3;
 let paused = false;
 let gameOver = false;
@@ -176,6 +178,7 @@ function tryBufferedJump() {
     player.grounded = false;
     jumpBufferTime = 0;
     coyoteTime = 0;
+    playSound(540, 0.08);
     if (tutorialStep === 1) {
         hasJumped = true;
         tutorialStep = 2;
@@ -224,6 +227,29 @@ function togglePause() {
     updateHUD();
 }
 
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem("oneWayHeroSoundEnabled", String(soundEnabled));
+    updateHUD();
+}
+
+function playSound(frequency, duration) {
+    if (!soundEnabled) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioContext) audioContext = new AudioContext();
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
 function activateSwitch() {
     const switchIndex = switches.findIndex((item, index) =>
         !activatedSwitches.has(index) &&
@@ -234,6 +260,7 @@ function activateSwitch() {
     const sw = switches[switchIndex];
     switchEnergy--;
     activatedSwitches.add(switchIndex);
+    playSound(420, 0.12);
     temporaryPlatforms.push({x: Math.min(sw.x + 45, 840), y: 390 - (switches.indexOf(sw) % 2) * 35, width: 105, height: 15, expiresAt: Date.now() + 8000});
     switchMessage = switchEnergy ? "Switch activated! Platform lasts 8 seconds." : "Switch energy depleted.";
     switchMessageUntil = Date.now() + 2200;
@@ -331,6 +358,7 @@ function update(delta = 1) {
         ) {
             coin.collected = true;
             score += 10;
+            playSound(880, 0.08);
         }
     });
 
@@ -596,6 +624,9 @@ function updateHUD() {
     document.getElementById("health").textContent = health;
     document.getElementById("levelTwoButton").disabled = !level2Unlocked;
     document.getElementById("pauseButton").textContent = paused ? "Resume" : "Pause";
+    const soundButton = document.getElementById("soundButton");
+    soundButton.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+    soundButton.setAttribute("aria-pressed", String(soundEnabled));
     const levelResources = document.getElementById("levelResources");
     levelResources.hidden = level !== 2;
     levelResources.className = level === 2 && (switchEnergy <= 1 || levelTime <= 10) ? "warning" : "";
