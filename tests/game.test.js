@@ -277,6 +277,16 @@ test("best score persists and updates the HUD", () => {
     assert.equal(elements.bestScore.textContent, 30);
 });
 
+test("collecting a coin awards points only once", () => {
+    const {context, elements} = loadGame();
+
+    vm.runInContext("player.x = 185; player.y = 350; update(); update()", context);
+
+    assert.equal(vm.runInContext("score", context), 10);
+    assert.equal(vm.runInContext("coins[0].collected", context), true);
+    assert.equal(elements.score.textContent, 10);
+});
+
 test("Level 2 unlock persists and enables its selection button", () => {
     const {context, savedValues, elements} = loadGame();
 
