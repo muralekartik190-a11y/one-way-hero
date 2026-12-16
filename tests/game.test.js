@@ -221,3 +221,20 @@ test("mobile touch targets stay large and responsive HUD can wrap", () => {
     assert.match(css, /\.touch-controls button\s*\{[^}]*min-height:\s*48px/s);
     assert.match(css, /\.hud\s*\{[^}]*flex-wrap:\s*wrap/s);
 });
+
+test("player can jump briefly after stepping off a platform", () => {
+    const {context, listeners} = loadGame();
+
+    vm.runInContext(`
+        player.x = 131;
+        player.y = 370;
+        player.grounded = true;
+        keys.ArrowLeft = true;
+        update();
+        keys.ArrowLeft = false;
+    `, context);
+    listeners.keydown[0]({code: "Space", preventDefault() {}});
+
+    assert.equal(vm.runInContext("player.velocityY", context), -13);
+    assert.equal(vm.runInContext("coyoteTime", context), 0);
+});

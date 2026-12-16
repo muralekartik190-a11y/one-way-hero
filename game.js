@@ -35,6 +35,7 @@ let switchMessage = "";
 let switchMessageUntil = 0;
 let lastFrameTime = null;
 let jumpBufferTime = 0;
+let coyoteTime = 0;
 let checkpoint = {x: 60, y: 420};
 let checkpointReached = false;
 
@@ -155,6 +156,8 @@ function resetPlayer() {
     player.y = 420;
     player.velocityY = 0;
     player.grounded = false;
+    jumpBufferTime = 0;
+    coyoteTime = 0;
 
 }
 
@@ -165,10 +168,11 @@ function requestJump() {
 }
 
 function tryBufferedJump() {
-    if (jumpBufferTime <= 0 || !player.grounded || paused || gameOver || won) return;
+    if (jumpBufferTime <= 0 || (!player.grounded && coyoteTime <= 0) || paused || gameOver || won) return;
     player.velocityY = -13;
     player.grounded = false;
     jumpBufferTime = 0;
+    coyoteTime = 0;
     if (tutorialStep === 1) {
         hasJumped = true;
         tutorialStep = 2;
@@ -220,6 +224,9 @@ function activateSwitch() {
 function update(delta = 1) {
     const now = Date.now();
     jumpBufferTime = Math.max(0, jumpBufferTime - delta * (1000 / 60));
+    coyoteTime = player.grounded
+        ? 100
+        : Math.max(0, coyoteTime - delta * (1000 / 60));
     temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
     if (level === 2 && now - lastTimerTick >= 1000) {
         const elapsed = Math.floor((now - lastTimerTick) / 1000);
