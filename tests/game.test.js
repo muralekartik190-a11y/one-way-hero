@@ -11,6 +11,13 @@ function loadGame(savedValues = new Map()) {
     const listeners = {};
     let now = 1000000;
     const drawnText = [];
+    const touchButtons = ["ArrowLeft", "Space", "ArrowRight", "KeyE"].map(code => ({
+        dataset: {key: code},
+        handlers: {},
+        addEventListener(type, listener) {
+            this.handlers[type] = listener;
+        }
+    }));
     const elements = {
         gameCanvas: {
             width: 960,
@@ -70,7 +77,7 @@ function loadGame(savedValues = new Map()) {
                 listeners[type] = listeners[type] || [];
                 listeners[type].push(listener);
             },
-            querySelectorAll: () => []
+            querySelectorAll: () => touchButtons
         },
         window: windowObject,
         localStorage: {
@@ -89,6 +96,7 @@ function loadGame(savedValues = new Map()) {
         audioStats,
         drawnText,
         windowObject,
+        touchButtons,
         advanceTime: milliseconds => { now += milliseconds; }
     };
 }
@@ -412,6 +420,20 @@ test("Level 2 timer and temporary platforms stop aging while paused", () => {
 test("mobile touch targets stay large and responsive HUD can wrap", () => {
     assert.match(css, /\.touch-controls button\s*\{[^}]*min-height:\s*48px/s);
     assert.match(css, /\.hud\s*\{[^}]*flex-wrap:\s*wrap/s);
+});
+
+test("touch movement starts on pointer down and stops on release", () => {
+    const {context, touchButtons} = loadGame();
+    const leftButton = touchButtons[0];
+    const pointerEvent = {preventDefault() {}};
+
+    leftButton.handlers.pointerdown(pointerEvent);
+    vm.runInContext("update()", context);
+    assert.equal(vm.runInContext("player.x", context), 55);
+
+    leftButton.handlers.pointerup();
+    vm.runInContext("update()", context);
+    assert.equal(vm.runInContext("player.x", context), 55);
 });
 
 test("README documents startup, controls, persistence, and tests", () => {
