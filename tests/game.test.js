@@ -110,6 +110,14 @@ test("game initializes and renders its first frame", () => {
     assert.doesNotThrow(() => loadGame());
 });
 
+test("obsolete movement and jump flags are absent from game state", () => {
+    const {context} = loadGame();
+
+    assert.equal(vm.runInContext("typeof hasMoved", context), "undefined");
+    assert.equal(vm.runInContext("typeof hasJumped", context), "undefined");
+    assert.equal(vm.runInContext("typeof player.jumping", context), "undefined");
+});
+
 test("player passes upward through a one-way platform and lands from above", () => {
     const {context} = loadGame();
 

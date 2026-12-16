@@ -26,8 +26,6 @@ let gameOver = false;
 let lossReason = "";
 let won = false;
 let tutorialStep = 0;
-let hasMoved = false;
-let hasJumped = false;
 let tutorialMessage = "Move left or right with ← → or A / D.";
 let level = 1;
 let level2Unlocked = localStorage.getItem("oneWayHeroLevel2Unlocked") === "true";
@@ -66,7 +64,6 @@ const player = {
     height: 40,
     speed: 5,
     velocityY: 0,
-    jumping: false,
     grounded: false
 };
 let standingPlatform = null;
@@ -180,8 +177,6 @@ function restartGame() {
     lossReason = "";
     won = false;
     tutorialStep = 0;
-    hasMoved = false;
-    hasJumped = false;
     tutorialMessage = "Move left or right with ← → or A / D.";
     updateHUD();
 }
@@ -211,7 +206,6 @@ function tryBufferedJump() {
     coyoteTime = 0;
     playSound(540, 0.08);
     if (tutorialStep === 1) {
-        hasJumped = true;
         tutorialStep = 2;
         tutorialMessage = "Land on a platform. You can pass up through it and land from above.";
     }
@@ -335,7 +329,6 @@ function update(delta = 1) {
     }
 
     if (keys["ArrowRight"] || keys["KeyD"] || keys["ArrowLeft"] || keys["KeyA"]) {
-        hasMoved = true;
         if (tutorialStep === 0) {
             tutorialStep = 1;
             tutorialMessage = "Great! Press Space, ↑, or W to jump.";
