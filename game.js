@@ -656,7 +656,9 @@ function updateHUD() {
     const levelResources = document.getElementById("levelResources");
     levelResources.hidden = level !== 2;
     levelResources.className = level === 2 && (switchEnergy <= 1 || levelTime <= 10) ? "warning" : "";
-    levelResources.textContent = "Switch energy: " + switchEnergy + " | Time: " + levelTime + "s";
+    const minutes = Math.floor(levelTime / 60);
+    const seconds = String(levelTime % 60).padStart(2, "0");
+    levelResources.textContent = "Switch energy: " + switchEnergy + " | Time: " + minutes + ":" + seconds;
 
     document.getElementById("status").textContent =
         won ? "LEVEL COMPLETED" :

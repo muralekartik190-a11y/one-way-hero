@@ -423,7 +423,7 @@ test("Level 2 timer and switch energy are exposed in the HUD", () => {
     vm.runInContext("level2Unlocked = true; startLevelTwo()", context);
 
     assert.equal(elements.levelResources.hidden, false);
-    assert.equal(elements.levelResources.textContent, "Switch energy: 3 | Time: 120s");
+    assert.equal(elements.levelResources.textContent, "Switch energy: 3 | Time: 2:00");
 });
 
 test("low switch energy is visibly and accessibly highlighted", () => {
