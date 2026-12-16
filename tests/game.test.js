@@ -276,6 +276,27 @@ test("restarting a paused Level 2 resumes play and clears held keys", () => {
     assert.equal(vm.runInContext("level", context), 2);
 });
 
+test("full restart resets run state without revoking saved progression", () => {
+    const savedValues = new Map([["oneWayHeroLevel2Unlocked", "true"]]);
+    const {context, elements} = loadGame(savedValues);
+
+    vm.runInContext(`
+        score = 20;
+        health = 1;
+        checkpointReached = true;
+        coins[0].collected = true;
+        restartGame();
+    `, context);
+
+    assert.equal(vm.runInContext("level", context), 1);
+    assert.equal(vm.runInContext("score", context), 0);
+    assert.equal(vm.runInContext("health", context), 3);
+    assert.equal(vm.runInContext("coins[0].collected", context), false);
+    assert.equal(vm.runInContext("checkpointReached", context), false);
+    assert.equal(vm.runInContext("level2Unlocked", context), true);
+    assert.equal(elements.levelTwoButton.disabled, false);
+});
+
 test("horizontal movement scales with elapsed frame time", () => {
     const {context} = loadGame();
 
