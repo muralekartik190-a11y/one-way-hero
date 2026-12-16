@@ -50,7 +50,7 @@ const levelTwoPlatforms = [
     {x: 500, y: 500, width: 150, height: 40},
     {x: 760, y: 500, width: 200, height: 40},
     {x: 120, y: 410, width: 100, height: 15},
-    {x: 330, y: 370, width: 100, height: 15},
+    {x: 330, y: 370, width: 100, height: 15, movement: {minX: 300, maxX: 400, speed: 1.1, direction: 1}},
     {x: 570, y: 400, width: 100, height: 15},
     {x: 790, y: 350, width: 100, height: 15}
 ];
@@ -298,6 +298,14 @@ function update(delta = 1) {
     coyoteTime = player.grounded
         ? 100
         : Math.max(0, coyoteTime - delta * (1000 / 60));
+    activePlatforms.forEach(platform => {
+        if (!platform.movement) return;
+        platform.x += platform.movement.speed * platform.movement.direction * delta;
+        if (platform.x < platform.movement.minX || platform.x > platform.movement.maxX) {
+            platform.x = Math.max(platform.movement.minX, Math.min(platform.x, platform.movement.maxX));
+            platform.movement.direction *= -1;
+        }
+    });
     temporaryPlatforms = temporaryPlatforms.filter(platform => platform.expiresAt > now);
     if (level === 2 && now - lastTimerTick >= 1000) {
         const elapsed = Math.floor((now - lastTimerTick) / 1000);
@@ -457,7 +465,9 @@ function drawBackground() {
 function drawPlatforms() {
     [...activePlatforms, ...temporaryPlatforms].forEach(platform => {
 
-        ctx.fillStyle = temporaryPlatforms.includes(platform) ? "#8B5CF6" : "#8B4513";
+        ctx.fillStyle = temporaryPlatforms.includes(platform)
+            ? "#8B5CF6"
+            : platform.movement ? "#4F46E5" : "#8B4513";
         ctx.fillRect(
             platform.x,
             platform.y,

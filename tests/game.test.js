@@ -167,6 +167,20 @@ test("each Level 2 switch can only be activated once", () => {
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
 });
 
+test("Level 2 moving platform moves and reverses within its track", () => {
+    const {context} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); update()", context);
+    assert.equal(vm.runInContext("levelTwoPlatforms[5].x", context), 331.1);
+
+    vm.runInContext("for (let frame = 0; frame < 100; frame++) update()", context);
+
+    const x = vm.runInContext("levelTwoPlatforms[5].x", context);
+    const direction = vm.runInContext("levelTwoPlatforms[5].movement.direction", context);
+    assert.ok(x >= 300 && x <= 400);
+    assert.equal(direction, -1);
+});
+
 test("switch activation feedback is announced accessibly", () => {
     const {context, elements} = loadGame();
 
