@@ -202,6 +202,14 @@ test("player rides the Level 2 moving platform while standing on it", () => {
     assert.equal(vm.runInContext("player.grounded", context), true);
 });
 
+test("moving platforms display a direction cue", () => {
+    const {context, drawnText} = loadGame();
+
+    vm.runInContext("level2Unlocked = true; startLevelTwo(); drawPlatforms()", context);
+
+    assert.ok(drawnText.includes("↔"));
+});
+
 test("switch activation feedback is announced accessibly", () => {
     const {context, elements} = loadGame();
 

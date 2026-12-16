@@ -520,6 +520,12 @@ function drawPlatforms() {
             ctx.lineTo(markerX + 4, platform.y + 7);
             ctx.fill();
         }
+        if (platform.movement) {
+            ctx.fillStyle = "white";
+            ctx.font = "12px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("↔", platform.x + platform.width / 2, platform.y - 3);
+        }
     });
 }
 
