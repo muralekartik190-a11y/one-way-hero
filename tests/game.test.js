@@ -96,13 +96,31 @@ test("using all switch energy does not end the level", () => {
         player.x = 120;
         player.y = 420;
         activateSwitch();
+        player.x = 420;
         activateSwitch();
+        player.x = 670;
         activateSwitch();
     `, context);
 
     assert.equal(vm.runInContext("switchEnergy", context), 0);
     assert.equal(vm.runInContext("temporaryPlatforms.length", context), 3);
     assert.equal(vm.runInContext("gameOver", context), false);
+});
+
+test("each Level 2 switch can only be activated once", () => {
+    const {context} = loadGame();
+
+    vm.runInContext(`
+        level2Unlocked = true;
+        startLevelTwo();
+        player.x = 120;
+        player.y = 420;
+        activateSwitch();
+        activateSwitch();
+    `, context);
+
+    assert.equal(vm.runInContext("switchEnergy", context), 2);
+    assert.equal(vm.runInContext("temporaryPlatforms.length", context), 1);
 });
 
 test("R restarts Level 2 instead of returning to Level 1", () => {

@@ -51,6 +51,7 @@ const levelTwoPlatforms = [
     {x: 790, y: 350, width: 100, height: 15}
 ];
 const switches = [{x: 150, y: 470}, {x: 450, y: 470}, {x: 700, y: 470}];
+let activatedSwitches = new Set();
 
 // HERO
 const player = {
@@ -134,6 +135,7 @@ function restartGame() {
     activePlatforms = levelOnePlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
+    activatedSwitches = new Set();
     checkpoint = {x: 60, y: 420};
     checkpointReached = false;
     levelTime = 120;
@@ -191,6 +193,7 @@ function startLevelTwo() {
     activePlatforms = levelTwoPlatforms;
     temporaryPlatforms = [];
     switchEnergy = 3;
+    activatedSwitches = new Set();
     checkpoint = {x: 60, y: 420};
     checkpointReached = false;
     levelTime = 120;
@@ -222,9 +225,15 @@ function togglePause() {
 }
 
 function activateSwitch() {
-    const sw = switches.find(item => Math.abs((player.x + player.width / 2) - item.x) < 65 && Math.abs((player.y + player.height) - 500) < 55);
-    if (!sw || switchEnergy <= 0) return;
+    const switchIndex = switches.findIndex((item, index) =>
+        !activatedSwitches.has(index) &&
+        Math.abs((player.x + player.width / 2) - item.x) < 65 &&
+        Math.abs((player.y + player.height) - 500) < 55
+    );
+    if (switchIndex < 0 || switchEnergy <= 0) return;
+    const sw = switches[switchIndex];
     switchEnergy--;
+    activatedSwitches.add(switchIndex);
     temporaryPlatforms.push({x: Math.min(sw.x + 45, 840), y: 390 - (switches.indexOf(sw) % 2) * 35, width: 105, height: 15, expiresAt: Date.now() + 8000});
     switchMessage = switchEnergy ? "Switch activated! Platform lasts 8 seconds." : "Switch energy depleted.";
     switchMessageUntil = Date.now() + 2200;
@@ -517,13 +526,14 @@ function draw() {
     drawCheckpoint();
     drawPlayer();
     if (level === 2) {
-        switches.forEach(sw => {
-            ctx.fillStyle = "#FF8C00";
+        switches.forEach((sw, index) => {
+            const activated = activatedSwitches.has(index);
+            ctx.fillStyle = activated ? "#2ECC71" : "#FF8C00";
             ctx.fillRect(sw.x - 12, 478, 24, 22);
             ctx.fillStyle = "white";
             ctx.font = "12px Arial";
             ctx.textAlign = "center";
-            ctx.fillText("E", sw.x, 474);
+            ctx.fillText(activated ? "✓" : "E", sw.x, 474);
         });
     }
     if (Date.now() < switchMessageUntil) {
